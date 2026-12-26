@@ -41,7 +41,11 @@ def _avail_set(board_data):
 
 
 def check(trips, board_data, seen_path):
-    """새로 가능해진 타겟 레그 목록과 현재 상태를 반환. (first_run이면 알림 억제)"""
+    """새로 가능해진 타겟 레그 목록과 현재 상태를 반환. (first_run이면 알림 억제)
+
+    자료 이상(stale)인 도시는 직전 판정을 그대로 두고 알리지 않는다. 복구된 뒤 다시 판단한다.
+    """
+    stale = {c.get("city") for c in board_data.get("cities", []) if c.get("stale")}
     avail = _avail_set(board_data)
     first_run = not os.path.exists(seen_path)
     prev = _load(seen_path, {})
@@ -54,6 +58,10 @@ def check(trips, board_data, seen_path):
             if not date:
                 continue
             key = city + "|" + direction + "|" + date
+            if city in stale:
+                if key in prev:
+                    cur[key] = prev[key]
+                continue
             is_avail = key in avail
             cur[key] = is_avail
             if is_avail and not prev.get(key):

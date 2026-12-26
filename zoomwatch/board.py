@@ -47,6 +47,11 @@ def _available(seat):
 CABIN_TAG = {"business": "B", "upgrade": "U"}
 
 
+def sort_cities(cities):
+    """대륙 순서 → 좌석 많은 도시 우선(밴쿠버가 북미 맨 위로)"""
+    return sorted(cities, key=lambda c: (CONT_ORDER.get(c["cont"], 9), -len(c["seats"]), c["city"]))
+
+
 def build_board_data(base=None, airline="KE", cabins=("business", "upgrade")):
     index = source.load_index(base)
     files = source.files_for(index, airline=airline, trip="oneway")
@@ -83,8 +88,7 @@ def build_board_data(base=None, airline="KE", cabins=("business", "upgrade")):
                                                     key=lambda x: (x[0][0], x[0][1], x[0][2]))]
         cities.append({"cont": v["cont"], "city": city, "seats": seats})
 
-    # 대륙 순서 → 좌석 많은 도시 우선(밴쿠버가 북미 맨 위로)
-    cities.sort(key=lambda c: (CONT_ORDER.get(c["cont"], 9), -len(c["seats"]), c["city"]))
+    cities = sort_cities(cities)
 
     updated = datetime.now(KST).isoformat(timespec="minutes")
     return {

@@ -108,6 +108,8 @@
   .cbcount{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:800;padding:4px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
   @media(max-width:480px){.cbanner{height:108px}.cbtitle{font-size:19px}}
   .citysec{margin-bottom:14px}
+  .staleban{background:var(--new-soft);color:var(--new);border:1px solid var(--new);border-radius:10px;padding:9px 12px;margin:12px 0 0;font-size:13px;font-weight:600}
+  .staletag{font-size:11px;font-weight:700;color:var(--new);background:var(--new-soft);padding:2px 8px;border-radius:20px;margin-left:8px;white-space:nowrap}
   .cityname{font-size:15.5px;font-weight:800;margin:0 0 9px;padding-left:9px;border-left:3px solid var(--accent);line-height:1.2}
   .nocal{font-size:12px;color:var(--muted);padding:6px 2px}
 
@@ -179,6 +181,7 @@
 </header>
 
 <main class="wrap">
+  <div class="staleban" id="staleBan" role="status" hidden></div>
   <div class="loading" id="loading">데이터 불러오는 중…</div>
 
   <!-- ① 가능한 좌석 = 메인 연간 캘린더 -->
@@ -361,10 +364,21 @@ function cityOptions(){
 }
 function fmtUpd(iso){ const d=new Date(iso),p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
 
+// 자료 이상 표시: 원본이 갑자기 비면 data.json의 alert·stale에 마지막 정상 시각이 들어온다
+function staleOf(city){ const c=DB.cities.find(x=>x.city===city); return c&&c.stale; }
+function staleTag(city){ const s=staleOf(city); return s?`<span class="staletag">자료 이상 · ${fmtUpd(s)} 기준</span>`:""; }
+function staleMsg(){
+  const a=DB.alert;
+  if(a) return `⚠️ 자료 이상: ${a.all?"모든 도시":a.cities.slice(0,5).join(", ")+(a.cities.length>5?` 외 ${a.cities.length-5}곳`:"")}의 좌석이 원본에서 갑자기 사라져, 마지막 정상 자료(<b>${fmtUpd(a.last_ok)}</b>)를 보여 드리고 있어요. 그 뒤 바뀐 좌석은 반영되지 않았어요.`;
+  if(Date.now()-new Date(DB.updated)>36*3600e3) return `⚠️ 자료 이상: <b>${fmtUpd(DB.updated)}</b> 뒤로 자료가 갱신되지 않았어요.`;
+  return "";
+}
+
 function boot(){
   $("#loading").hidden=true; $("#foot").hidden=false;
   $("#mainnav").innerHTML=MENUS.map(m=>`<a class="navitem${m.active?' active':''}"${m.href?` href="${m.href}"`:''}>${m.label}</a>`).join("");
   $("#upd").innerHTML="업데이트: <b>"+fmtUpd(DB.updated)+"</b>";
+  const sm=staleMsg(); $("#staleBan").hidden=!sm; $("#staleBan").innerHTML=sm;
   document.querySelectorAll(".openinfo").forEach(el=>el.innerHTML=`현재 예약 가능한 가장 먼 출발일은 <b>${horizonStr()}</b>입니다. 그 이후(회색)는 아직 오픈 전이지만, <b>미리 여행 날짜로 지정</b>해둘 수 있어요.`);
   const opts=cityOptions(); $("#tCity").innerHTML=opts;
   if(!cityList().includes(state.tCity)) state.tCity=cityList()[0];
@@ -494,7 +508,7 @@ function renderCitySection(city){
   const months=monthRange(), oc=seatCount(city,"O"), ic=seatCount(city,"I"), ou=upgCount(city,"O"), iu=upgCount(city,"I");
   const oY=renderYearMonths(city,"O",months), iY=renderYearMonths(city,"I",months);
   const cnt=(biz,upg)=>{ const a=[]; if(biz)a.push(`가능일 <b>${biz}일</b>`); if(upg)a.push(`<span class="upgc">U <b>${upg}일</b></span>`); return a.length?a.join(" · "):'없음'; };
-  return `<div class="citysec"><h3 class="cityname">${city}</h3><div class="split">`+
+  return `<div class="citysec"><h3 class="cityname">${city}${staleTag(city)}</h3><div class="split">`+
     `<div class="half out"><div class="halfhead"><span class="dirtag out">🛫 가는편 ICN→${city}</span><span class="halfcnt">${cnt(oc,ou)}</span></div><div class="year" data-city="${city}" data-dir="O">${oY}</div></div>`+
     `<div class="half in"><div class="halfhead"><span class="dirtag in">🛬 오는편 ${city}→ICN</span><span class="halfcnt">${cnt(ic,iu)}</span></div><div class="year" data-city="${city}" data-dir="I">${iY}</div></div>`+
     `</div></div>`;

@@ -16,8 +16,9 @@ zoomwatch 메인 — 수집 → 매칭/델타 → 알림 → 스냅샷 저장.
 import json
 import os
 import sys
+from datetime import datetime
 
-from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new
+from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WATCHLIST_PATH = os.path.join(ROOT, "config", "watchlist.json")
@@ -28,6 +29,7 @@ HISTORY_EVENTS_PATH = os.path.join(ROOT, "history", "events.jsonl")
 TRIPS_PATH = os.path.join(ROOT, "docs", "trips.json")
 TRIPS_SEEN_PATH = os.path.join(ROOT, "state", "trips_seen.json")
 DAILY_NEW_PATH = os.path.join(ROOT, "state", "daily_new.json")
+GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
 
 
 def load_watches():
@@ -66,16 +68,40 @@ def main():
         print(f"::error:: 수집 실패: {type(e).__name__}: {e}")
         return 1
 
+    if not os.environ.get("NOTIFY_PROVIDER"):
+        print("::warning:: NOTIFY_PROVIDER가 비어 있어 알림을 보내지 않고 로그에만 출력합니다.")
+
+    # 감시 도시와 여행 도시는 자료가 오래 끊겨도 이전 좌석을 계속 유지한다
+    trips = trips_alert.load_trips(TRIPS_PATH)
+    watched = {w["city_contains"] for w in enabled if w.get("city_contains")}
+    watched |= {t["city"] for t in trips if t.get("city")}
+
     # 보드용 data.json 출력(매 실행, 알림 로직과 무관하게 전체 좌석을 보드로 내보냄)
     bd = None
     try:
-        bd = board.build_board_data(base=base)
+        bd = guard.protect_board(guard.load(DOCS_DATA_PATH, {}),
+                                 board.build_board_data(base=base), watched)
+        if bd.get("alert"):
+            print(f"::warning:: 자료 이상: {len(bd['alert']['cities'])}개 도시의 이전 좌석을 유지합니다 "
+                  f"({', '.join(bd['alert']['cities'][:10])})")
         # 화면 '새로 뜬 좌석' 표식을 '전날(기준선) 대비 신규'로 재계산해 덮어씀
         dn = daily_new.mark_new(bd, DAILY_NEW_PATH)
         board.dump(DOCS_DATA_PATH, bd)
         print(f"보드 데이터 출력: docs/data.json ({len(bd['cities'])}개 도시, updated={bd['updated']}, 오늘 신규 {dn['new']}건/기준선 {dn['baseline']})")
     except Exception as e:
         print(f"::warning:: 보드 데이터 출력 실패: {type(e).__name__}: {e}")
+
+    # 감시 도시의 자료가 끊기거나 복구되면 한 번씩만 알림
+    if bd is not None:
+        smsg, gstate = guard.status_message(bd, watched, guard.load(GUARD_PATH, {}))
+        try:
+            if smsg:
+                print(smsg)
+                notify.notify(smsg)
+            guard.save(GUARD_PATH, gstate)
+        except Exception as e:
+            # 상태를 저장하지 않아 다음 실행에서 다시 알린다
+            print(f"::error:: 자료 상태 알림 발송 실패: {type(e).__name__}: {e}")
 
     # 변화 로그 누적(미래 예측용): 좌석 appear/disappear 이벤트를 history/events.jsonl에 추가
     if bd is not None:
@@ -88,7 +114,6 @@ def main():
     # 타겟 여행 알림: trips.json의 여행 날짜에 좌석이 새로 뜨면 알림
     if bd is not None:
         try:
-            trips = trips_alert.load_trips(TRIPS_PATH)
             if trips:
                 t_alerts, _ = trips_alert.check(trips, bd, TRIPS_SEEN_PATH)
                 tmsg = trips_alert.format_msg(t_alerts)
@@ -110,6 +135,9 @@ def main():
     first_run = not prev  # 첫 실행이면 전부 '신규'로 쏟아지지 않게 알림은 건너뛰고 기준선만 저장
 
     alerts, snapshot = logic.run(enabled, records, prev)
+    snapshot, held = guard.protect_snapshot(prev, snapshot, datetime.now(board.KST).strftime("%Y-%m-%d"))
+    if held:
+        print(f"::warning:: 알림 기준 유지: {', '.join('/'.join(g) for g in held[:10])} (총 {len(held)}묶음)")
 
     print(f"수집 레코드 {len(records)}건 / index updated_at={index.get('updated_at')} "
           f"/ 매칭·신규 알림 후보 {len(alerts)}건 / 첫실행={first_run}")

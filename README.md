@@ -133,6 +133,10 @@ ZOOMWATCH_BASE=./_testfixture/data NOTIFY_PROVIDER=console python3 main.py
 
 ## 6. 유지보수 메모
 
+- **자료 이상 처리**(`zoomwatch/guard.py`): 원본에서 도시 좌석이 갑자기 거의 다 사라지면(75% 넘게 감소) 직전 좌석과
+  알림 기준을 유지하고, 보드에 "자료 이상"과 마지막 정상 시각을 표시합니다. 감시·여행 도시가 끊기거나 복구되면 한 번씩만 알립니다.
+  끊긴 동안 새로 뜬 좌석은 알 수 없습니다. 시험: `python3 -m unittest discover -s tests`
+- Secrets의 `NOTIFY_PROVIDER`가 비어 있으면 알림이 발송되지 않고 Actions 로그에만 남습니다.
 - 카카오 `refresh_token`은 약 2개월마다 교체가 필요할 수 있습니다. 갱신되면 **본인 카톡('나와의 채팅')으로 새 값이 전송**됩니다
   (공개 저장소라 Actions 로그에는 토큰을 남기지 않음). 그 값으로 `KAKAO_REFRESH_TOKEN` 시크릿을 교체하세요.
 - 데이터 구조(컬럼·경로)는 2026-11-06 기준입니다. zoommytrip이 바꾸면 `zoomwatch/source.py`의 정규화 부분을 손봐야 합니다.

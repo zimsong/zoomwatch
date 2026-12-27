@@ -2,7 +2,7 @@
    여기에 남는 것은 누구나 받을 수 있는 공개 파일뿐이다. 이름·예약은 암호화된 채로만 남고,
    풀린 자료·비밀번호·열쇠는 이 파일을 거치지 않는다. */
 const CACHE="watch-last";
-const KEEP=["./","vault.js","manifest.webmanifest","icon-192.png","data.json","trips.json","lock.json","private.enc.json"].map(p=>new URL(p,self.registration.scope).href);
+const KEEP=["./","vault.js","manifest.webmanifest","icon-seat-192.png","data.json","trips.json","lock.json","private.enc.json"].map(p=>new URL(p,self.registration.scope).href);
 const WAIT_MS=12000;
 
 self.addEventListener("install",e=>{ self.skipWaiting(); });

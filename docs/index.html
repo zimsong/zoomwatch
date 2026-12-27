@@ -11,12 +11,12 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a222c" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon-seat.png">
 <meta name="application-name" content="왓치">
 <meta name="apple-mobile-web-app-title" content="왓치">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d6fd6'/%3E%3Cstop offset='1' stop-color='%237a4ad6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Cpath d='M16 11.5V16l3 2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d6fd6'/%3E%3Cstop offset='1' stop-color='%237a4ad6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='116' fill='url(%23g)'/%3E%3Cg fill='%23fff' transform='translate(256 256) scale(1.18) translate(-256 -245)'%3E%3Cpath fill-rule='evenodd' d='M142 146Q142 82 206 82L306 82Q370 82 370 146L370 314Q370 326 358 326L154 326Q142 326 142 314ZM256 102C267 102 273 121 273 137L273 179L352 233C356 236 357 241 356 250L355 256L273 230L270 275L293 292C297 295 297 300 296 307L256 296L216 307C215 300 215 295 219 292L242 275L239 230L157 256L156 250C155 241 156 236 160 233L239 179L239 137C239 121 245 102 256 102Z'/%3E%3Crect x='84' y='250' width='42' height='156' rx='21'/%3E%3Crect x='386' y='250' width='42' height='156' rx='21'/%3E%3Crect x='142' y='343' width='228' height='65' rx='26'/%3E%3C/g%3E%3C/svg%3E">
 <style>
   /* 왓치(watch) — 대한항공 마일리지 좌석 보드.
      ① 가능한 좌석: 도시별 가는편·오는편 연간 달력  ② 내 여행: 여행(출국·입국일) 지정 */
@@ -108,7 +108,7 @@
   .sitebar{display:flex;align-items:center;gap:10px;min-width:0}
   .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
   .brandmark{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--out),var(--in));flex:none;display:grid;place-items:center}
-  .brandmark svg{width:16px;height:16px;display:block}
+  .brandmark svg{width:19px;height:19px;display:block}
   .brand small{font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:.02em}
   .mainnav{display:flex;gap:4px;min-width:0}
   .navitem{font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;color:var(--muted);text-decoration:none;white-space:nowrap}
@@ -356,7 +356,7 @@
 <header>
   <div class="wrap head-in">
     <div class="sitebar">
-      <span class="brand"><span class="brandmark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M8 5v3l2 1.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>왓치 <small>watch</small></span>
+      <span class="brand"><span class="brandmark"><svg viewBox="76 65 360 360" aria-hidden="true"><g fill="#fff"><path fill-rule="evenodd" d="M142 146Q142 82 206 82L306 82Q370 82 370 146L370 314Q370 326 358 326L154 326Q142 326 142 314ZM256 102C267 102 273 121 273 137L273 179L352 233C356 236 357 241 356 250L355 256L273 230L270 275L293 292C297 295 297 300 296 307L256 296L216 307C215 300 215 295 219 292L242 275L239 230L157 256L156 250C155 241 156 236 160 233L239 179L239 137C239 121 245 102 256 102Z"/><rect x="84" y="250" width="42" height="156" rx="21"/><rect x="386" y="250" width="42" height="156" rx="21"/><rect x="142" y="343" width="228" height="65" rx="26"/></g></svg></span>왓치 <small>watch</small></span>
       <nav class="mainnav" id="mainnav"></nav>
       <span class="upd" id="upd"></span>
     </div>

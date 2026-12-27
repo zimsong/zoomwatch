@@ -554,7 +554,7 @@ function openSources(){
     `<div class="srccard"><h3>줌마이트립 ${st(s.zoom)}</h3>`+
       `<p>${s.zoom.site?`사이트 자료 <b>${s.zoom.time}</b><br>`:""}보드에 가져온 시각 <b>${fmtUpd(s.zoom.fetched)}</b> · 하루 네 번</p>`+
       `<a class="srcgo" href="https://github.com/${REPO}/actions/workflows/watch.yml" ${ext}>GitHub에서 다시 가져오기 ↗</a>`+
-      `<p>Run workflow를 누르고, 열리는 창에서 초록색 Run workflow를 한 번 더 누르세요. 저장소 주인만 실행할 수 있어요.</p></div>`;
+      `<p>GitHub에 로그인하면 Run workflow 버튼이 보여요. 누르고, 열리는 창에서 초록색 버튼을 한 번 더 누르세요.</p></div>`;
   $("#sheetX").onclick=closeSheet;
   $("#sheetBg").hidden=false; $("#sheetX").focus();
 }

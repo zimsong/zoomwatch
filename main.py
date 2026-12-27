@@ -107,6 +107,11 @@ def main():
         if bd.get("alert"):
             print(f"::warning:: 자료 이상: {len(bd['alert']['cities'])}개 도시의 이전 좌석을 유지합니다 "
                   f"({', '.join(bd['alert']['cities'][:10])})")
+        # 출처별 자료 시각: 보드 오른쪽 위에 따로 보여 준다
+        bd["sources"] = {
+            "zoom": {"data": index.get("updated_at"), "fetched": built["updated"]},
+            "direct": {"collected": (direct.load(DIRECT_PATH) or {}).get("collected"), "cities": dcities},
+        }
         # 화면 '새로 뜬 좌석' 표식을 '전날(기준선) 대비 신규'로 재계산해 덮어씀
         dn = daily_new.mark_new(bd, DAILY_NEW_PATH)
         board.dump(DOCS_DATA_PATH, bd)

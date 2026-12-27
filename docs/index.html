@@ -56,14 +56,20 @@
   .mainnav{display:flex;gap:4px;min-width:0}
   .navitem{font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;color:var(--muted);text-decoration:none;white-space:nowrap}
   .navitem.active{background:var(--accent-soft);color:var(--accent)}
-  .upd{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;text-align:right}
-  .upd b{color:var(--ok);font-variant-numeric:tabular-nums}
+  .upd{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:0;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+  .srcs{display:grid;grid-template-columns:auto auto;gap:0 7px;line-height:1.45}
+  .srcs b{color:var(--ok);font-variant-numeric:tabular-nums}
+  .srcs b.old,.srcs b.none{color:var(--new)}
+  .srcbtn{font:inherit;font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);border:0;border-radius:10px;min-height:36px;padding:0 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex:none}
+  .srcbtn svg{width:15px;height:15px}
   .tabs{display:flex;gap:2px;margin-top:6px}
   .tab{font:inherit;font-size:14px;font-weight:700;padding:9px 14px 10px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
   .tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
   .tab .n{font-size:11px;font-weight:800;background:var(--line);color:var(--muted);border-radius:20px;padding:1px 7px;margin-left:4px}
   .tab[aria-selected="true"] .n{background:var(--accent-soft);color:var(--accent)}
-  @media(max-width:520px){ .mainnav{display:none} .tab{flex:1;padding-inline:6px} }
+  @media(max-width:520px){ .mainnav{display:none} .sitebar{gap:8px} .upd{gap:7px;font-size:11px} .srcs{gap:0 5px} .srcbtn{padding:0 10px} .srcbtn span{display:none} }
+  @media(max-width:350px){ .brand small{display:none} }
+  @media(max-width:520px){ .tab{flex:1;padding-inline:6px} }
 
   main{padding-block:14px 8px}
   h2.sec{font-size:13px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--fg)}
@@ -261,7 +267,7 @@
 
   /* 날짜 상세(누르면 뜨는 창) */
   .sheetbg{position:fixed;inset:0;z-index:60;background:rgba(10,16,24,.45);display:flex;align-items:flex-end;justify-content:center}
-  .sheet{background:var(--surface);color:var(--fg);width:100%;max-width:440px;border-radius:18px 18px 0 0;box-shadow:var(--shadow-lg);padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+  .sheet{background:var(--surface);color:var(--fg);width:100%;max-width:440px;border-radius:18px 18px 0 0;box-shadow:var(--shadow-lg);padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow-y:auto}
   @media(min-width:600px){ .sheetbg{align-items:center} .sheet{border-radius:18px;padding-bottom:18px} }
   .sheet .sh{display:flex;align-items:flex-start;gap:10px}
   .sheet .sdate{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
@@ -280,6 +286,13 @@
   .sheet .act{font:inherit;font-size:14px;font-weight:800;padding:11px 10px;border-radius:11px;border:0;cursor:pointer;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
   .sheet .act.out{background:var(--out)} .sheet .act.in{background:var(--in)}
   .sheet .act .ico{width:16px;height:16px}
+  .srccard{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px;font-size:13px}
+  .srccard h3{margin:0;font-size:14px;font-weight:800;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .srccard p{margin:5px 0 0;color:var(--muted);line-height:1.55;word-break:keep-all}
+  .srccard p b{color:var(--fg);font-variant-numeric:tabular-nums}
+  .srcst{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;color:var(--ok);background:var(--ok-soft)}
+  .srcst.old,.srcst.none{color:var(--new);background:var(--new-soft)}
+  .srcgo{display:flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:13.5px;font-weight:800;text-decoration:none;padding:0 10px;text-align:center}
   .sheet .ext{display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
 </style>
 </head>
@@ -516,6 +529,36 @@ function staleMsg(){
   return "";
 }
 
+// 출처별 자료 시각. 직접 수집은 하루 한 번, zoommytrip 은 하루 네 번이라 36시간이 지나면 '오래됨'으로 본다.
+const OLD_MS=36*3600e3;
+function srcInfo(){
+  const s=DB.sources||{}, z=s.zoom||{}, d=s.direct||{};
+  const one=iso=>{ const t=iso?new Date(iso).getTime():NaN; return isNaN(t)?{cls:"none",label:"수집 전"}:{cls:Date.now()-t>OLD_MS?"old":"",label:Date.now()-t>OLD_MS?"오래됨":"최신",time:fmtUpd(iso)}; };
+  const direct=d.collected||(DB.direct&&DB.direct.collected);
+  return {zoom:{...one(z.data||DB.updated),fetched:z.fetched||DB.updated}, direct:{...one(direct),used:(DB.direct&&DB.direct.cities)||[]}};
+}
+function renderSources(){
+  const s=srcInfo(), cell=x=>`<b class="${x.cls}">${x.time?x.time.slice(5)+(x.cls==="old"?" 오래됨":""):x.label}</b>`;
+  $("#upd").innerHTML=`<span class="srcs"><span>대한항공</span>${cell(s.direct)}<span>줌마이트립</span>${cell(s.zoom)}</span>`+
+    `<button class="srcbtn" id="srcBtn" aria-label="자료 출처와 수동 수집"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg><span>수집</span></button>`;
+  $("#srcBtn").onclick=openSources;
+}
+// 수동 수집: 공개 페이지라 열쇠(토큰)를 두지 않는다. 로그인한 주인만 실행할 수 있는 화면으로 보내 준다.
+function openSources(){
+  const s=srcInfo(), st=x=>`<span class="srcst ${x.cls}">${x.label}</span>`, ext='target="_blank" rel="noopener noreferrer"';
+  $("#sheet").innerHTML=`<div class="sh"><div><div class="sdate" id="sheetDate">자료 출처와 수집</div><div class="sroute">시각은 보고 계신 기기의 시간대예요</div></div><button class="x" id="sheetX" aria-label="닫기">×</button></div>`+
+    `<div class="srccard"><h3>대한항공 직접 수집 ${st(s.direct)}</h3>`+
+      `<p>${s.direct.time?`수집 <b>${s.direct.time}</b> · 회사 PC 크롬 · 하루 한 번`:"아직 수집한 자료가 없어요."}${s.direct.used.length?`<br>달력에 쓰는 도시: ${s.direct.used.join(", ")}`:s.direct.time?"<br>오래된 자료라 달력에는 줌마이트립 값을 쓰고 있어요.":""}</p>`+
+      `<a class="srcgo" href="https://claude.ai/scheduled-task" ${ext}>Claude 예약 작업 열기 ↗</a>`+
+      `<p>'대한항공 좌석 직접 수집'을 골라 지금 실행하세요. 회사 PC와 크롬이 켜져 있어야 해요.</p></div>`+
+    `<div class="srccard"><h3>줌마이트립 ${st(s.zoom)}</h3>`+
+      `<p>${s.zoom.time?`사이트 자료 <b>${s.zoom.time}</b><br>`:""}보드에 가져온 시각 <b>${fmtUpd(s.zoom.fetched)}</b> · 하루 네 번</p>`+
+      `<a class="srcgo" href="https://github.com/${REPO}/actions/workflows/watch.yml" ${ext}>GitHub에서 다시 가져오기 ↗</a>`+
+      `<p>Run workflow를 누르고, 열리는 창에서 초록색 Run workflow를 한 번 더 누르세요. 저장소 주인만 실행할 수 있어요.</p></div>`;
+  $("#sheetX").onclick=closeSheet;
+  $("#sheetBg").hidden=false; $("#sheetX").focus();
+}
+
 // 자료 대조: 대한항공 직접 수집과 zoommytrip 을 날짜별로 맞대어 본 결과(data.json 의 compare)
 function srcTag(city){ const c=cityObj(city); return c&&c.direct?`<span class="srctag">대한항공 직접 수집 · ${fmtUpd(c.direct).slice(5)}</span>`:""; }
 function pct(r){ return r==null?"–":(r*100).toFixed(1)+"%"; }
@@ -569,8 +612,7 @@ function toggleType(k){
 function boot(){
   $("#loading").hidden=true; $("#foot").hidden=false;
   $("#mainnav").innerHTML=MENUS.map(m=>`<a class="navitem${m.active?' active':''}"${m.href?` href="${m.href}"`:''}>${m.label}</a>`).join("");
-  $("#upd").innerHTML="갱신 <b>"+fmtUpd(DB.updated).slice(5)+"</b>";
-  $("#upd").title="마지막 자료 갱신: "+fmtUpd(DB.updated);
+  renderSources();
   const sm=staleMsg(); $("#staleBan").hidden=!sm; $("#staleBan").innerHTML=sm;
   renderCompare();
   const lg=legendHTML(), wide=window.matchMedia("(min-width:700px)").matches;

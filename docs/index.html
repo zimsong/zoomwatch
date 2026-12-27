@@ -535,7 +535,7 @@ function srcInfo(){
   const s=DB.sources||{}, z=s.zoom||{}, d=s.direct||{};
   const one=iso=>{ const t=iso?new Date(iso).getTime():NaN; return isNaN(t)?{cls:"none",label:"수집 전"}:{cls:Date.now()-t>OLD_MS?"old":"",label:Date.now()-t>OLD_MS?"오래됨":"최신",time:fmtUpd(iso)}; };
   const direct=d.collected||(DB.direct&&DB.direct.collected);
-  return {zoom:{...one(z.data||DB.updated),fetched:z.fetched||DB.updated}, direct:{...one(direct),used:(DB.direct&&DB.direct.cities)||[]}};
+  return {zoom:{...one(z.data||DB.updated),site:z.data,fetched:z.fetched||DB.updated}, direct:{...one(direct),used:(DB.direct&&DB.direct.cities)||[]}};
 }
 function renderSources(){
   const s=srcInfo(), cell=x=>`<b class="${x.cls}">${x.time?x.time.slice(5)+(x.cls==="old"?" 오래됨":""):x.label}</b>`;
@@ -550,9 +550,9 @@ function openSources(){
     `<div class="srccard"><h3>대한항공 직접 수집 ${st(s.direct)}</h3>`+
       `<p>${s.direct.time?`수집 <b>${s.direct.time}</b> · 회사 PC 크롬 · 하루 한 번`:"아직 수집한 자료가 없어요."}${s.direct.used.length?`<br>달력에 쓰는 도시: ${s.direct.used.join(", ")}`:s.direct.time?"<br>오래된 자료라 달력에는 줌마이트립 값을 쓰고 있어요.":""}</p>`+
       `<a class="srcgo" href="https://claude.ai/scheduled-task" ${ext}>Claude 예약 작업 열기 ↗</a>`+
-      `<p>'대한항공 좌석 직접 수집'을 골라 지금 실행하세요. 회사 PC와 크롬이 켜져 있어야 해요.</p></div>`+
+      `<p>'대한항공 좌석 직접 수집'을 골라 지금 실행을 누르세요. 회사 PC와 크롬이 켜져 있어야 해요.</p></div>`+
     `<div class="srccard"><h3>줌마이트립 ${st(s.zoom)}</h3>`+
-      `<p>${s.zoom.time?`사이트 자료 <b>${s.zoom.time}</b><br>`:""}보드에 가져온 시각 <b>${fmtUpd(s.zoom.fetched)}</b> · 하루 네 번</p>`+
+      `<p>${s.zoom.site?`사이트 자료 <b>${s.zoom.time}</b><br>`:""}보드에 가져온 시각 <b>${fmtUpd(s.zoom.fetched)}</b> · 하루 네 번</p>`+
       `<a class="srcgo" href="https://github.com/${REPO}/actions/workflows/watch.yml" ${ext}>GitHub에서 다시 가져오기 ↗</a>`+
       `<p>Run workflow를 누르고, 열리는 창에서 초록색 Run workflow를 한 번 더 누르세요. 저장소 주인만 실행할 수 있어요.</p></div>`;
   $("#sheetX").onclick=closeSheet;

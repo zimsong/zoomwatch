@@ -5,6 +5,7 @@
 - 있으면: 그 방에 시험 알림을 한 통 보낸다.
 공개 저장소라 로그가 공개되므로 토큰·방 번호·이름은 출력하지 않는다.
 """
+import hashlib
 import json
 import os
 import sys
@@ -26,9 +27,19 @@ def chat_ids(updates):
     return out
 
 
+def _get(token, method):
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/{method}", timeout=30) as r:
+        return json.load(r).get("result")
+
+
 def get_updates(token):
-    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/getUpdates", timeout=30) as r:
-        return json.load(r).get("result", [])
+    return _get(token, "getUpdates") or []
+
+
+def bot_mark(token):
+    """토큰이 어느 봇의 것인지 맞대어 볼 확인값(아이디를 로그에 그대로 적지 않는다)."""
+    name = (_get(token, "getMe") or {}).get("username", "")
+    return hashlib.sha256(name.lower().encode()).hexdigest()[:10]
 
 
 def main():
@@ -42,7 +53,9 @@ def main():
             notify.telegram_post(token, chat, "왓치 시험 알림이에요. 새 좌석이 뜨면 이 방으로 알려 드려요.\n" + notify.BOARD_URL)
             print("시험 알림을 보냈습니다.")
             return 0
-        ids = chat_ids(get_updates(token))
+        updates = get_updates(token)
+        print(f"봇 확인값 {bot_mark(token)} / 받은 소식 {len(updates)}건")
+        ids = chat_ids(updates)
         if not ids:
             print("::error::봇에게 온 메시지가 없습니다. 봇 대화방에서 '시작'을 누른 뒤 다시 실행하세요.")
             return 1

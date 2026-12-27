@@ -16,6 +16,7 @@ def run(env, updates=(), post=None):
     buf = io.StringIO()
     with mock.patch.dict(os.environ, env, clear=True), \
             mock.patch.object(tc, "get_updates", return_value=list(updates)), \
+            mock.patch.object(tc, "bot_mark", return_value="abc"), \
             mock.patch.object(tc.notify, "_post_form", side_effect=post) as p, \
             contextlib.redirect_stdout(buf):
         code = tc.main()

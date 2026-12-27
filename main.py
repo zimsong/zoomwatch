@@ -230,7 +230,9 @@ def main():
                                                if a["rec"].get("airline") == "KE" and a["rec"].get("trip") == "oneway"}, now)
         except Exception as e:
             print(f"::error:: 알림 발송 실패: {type(e).__name__}: {e}")
-            # 알림 실패해도 스냅샷은 저장(같은 좌석으로 반복 실패 방지). 필요시 이 줄을 빼면 재시도됨.
+            # 기준을 저장하지 않아 다음 실행에서 같은 좌석을 다시 알린다
+            guard.save(SENT_LOG_PATH, direct_alert.record(sent, "", [], now))
+            return 0
     else:
         print("새로 뜬 좌석 없음 — 알림 생략.")
 

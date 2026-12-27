@@ -10,6 +10,7 @@ NOTIFY_PROVIDER 환경변수로 선택:
 """
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 
@@ -122,6 +123,10 @@ def send_kakao(text):
 # ---------- 텔레그램 ----------
 
 def telegram_post(token, chat_id, text):
+    # 방 번호 칸에 다른 값(비밀번호 등)이 잘못 들어가면 밖으로 내보내지 않는다. 값은 오류에도 적지 않는다
+    chat_id = str(chat_id).strip()
+    if not re.fullmatch(r"-?[0-9]{1,20}", chat_id):
+        raise ValueError("TELEGRAM_CHAT_ID가 방 번호(숫자) 형식이 아닙니다")
     return _post_form(TELEGRAM_API.format(token=token),
                       {"chat_id": chat_id, "text": text[:4096], "disable_web_page_preview": "true"})
 

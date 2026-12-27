@@ -34,7 +34,7 @@ class TelegramCheck(unittest.TestCase):
                {"my_chat_member": {"chat": {"id": -5, "type": "group"}}},
                {"channel_post": {"chat": {"id": 9, "type": "channel"}}}]
         code, p, out = run({"TELEGRAM_BOT_TOKEN": TOKEN}, ups)
-        self.assertEqual([c.args[1]["chat_id"] for c in p.call_args_list], [7, -5])
+        self.assertEqual([c.args[1]["chat_id"] for c in p.call_args_list], ["7", "-5"])
         self.assertEqual(code, 0)
         self.assertNotIn("-5", out)
         self.assertNotIn(TOKEN, out)
@@ -42,6 +42,11 @@ class TelegramCheck(unittest.TestCase):
     def test_test_message_goes_to_saved_room(self):
         code, p, _ = run({"TELEGRAM_BOT_TOKEN": TOKEN, "TELEGRAM_CHAT_ID": "7"})
         self.assertEqual((code, p.call_count, p.call_args.args[1]["chat_id"]), (0, 1, "7"))
+
+    def test_wrong_value_in_room_box_never_leaves(self):
+        code, p, out = run({"TELEGRAM_BOT_TOKEN": TOKEN, "TELEGRAM_CHAT_ID": "NotARoom99"})
+        self.assertEqual((code, p.call_count), (1, 0))
+        self.assertNotIn("NotARoom99", out)
 
     def test_error_does_not_print_token(self):
         err = urllib.error.HTTPError(f"https://x/bot{TOKEN}/y", 401, "no", {}, None)

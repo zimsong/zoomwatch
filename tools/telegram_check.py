@@ -71,6 +71,9 @@ def main():
             notify.telegram_post(token, c, f"왓치 연결 번호예요. GitHub의 TELEGRAM_CHAT_ID 칸에 아래 숫자를 넣어 주세요.\n{c}")
         print(f"방 {len(ids)}곳에 연결 번호를 보냈습니다.")
         return 0
+    except ValueError as e:      # 방 번호 칸에 다른 값이 들어 있음(값은 남기지 않는다)
+        print(f"::error::{e}")
+        return 1
     except urllib.error.HTTPError as e:
         # 주소에 토큰이 들어 있으므로 상태 코드만 남긴다
         why = {401: "토큰이 맞지 않습니다", 404: "토큰이 맞지 않습니다", 400: "방 번호가 맞지 않습니다",

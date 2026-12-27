@@ -7,7 +7,7 @@ on:
       kind:
         description: "문구 종류"
         type: choice
-        options: [change, urgent, login, calendar, test]
+        options: [change, urgent, login, account, calendar, test]
         default: test
       sealed:
         description: "잠긴 글(없으면 정해 둔 문구)"

@@ -66,7 +66,16 @@
   .lock .big{font:inherit;font-size:15px;font-weight:800;padding:12px 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer;min-height:48px;width:100%}
   .lock .big[disabled]{opacity:.55;cursor:default}
   .lock .big.sub{background:var(--accent-soft);color:var(--accent)}
-  .lock .or{color:var(--faint);font-size:12px;margin:14px 0}
+  .lock .big.finger{min-height:150px;font-size:18px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+  .lock .big.finger svg{width:52px;height:52px}
+  .lock .linkpw{font:inherit;font-size:13px;font-weight:700;color:var(--muted);background:transparent;border:0;padding:12px;margin-top:10px;cursor:pointer}
+  .lock .fopt{margin:2px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:4px 14px;text-align:left}
+  .lock .fopt label{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px;font-weight:800;cursor:pointer}
+  .lock .fopt input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+  .lock .fopt p{margin:0 0 10px;font-size:12.5px;line-height:1.5}
+  .setupbar{background:var(--accent-soft);font-size:13px;font-weight:700;padding:10px 0;border-bottom:1px solid var(--line)}
+  .setupbar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+  .setupbar .addbtn{padding:7px 14px;font-size:13px;min-height:38px}
   .lock .msg{min-height:20px;margin:12px 0 0;font-size:13px;color:var(--new);font-weight:700}
   .lock .show{display:flex;align-items:center;gap:7px;justify-content:center;font-size:13px;color:var(--muted);min-height:32px}
   .lockbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
@@ -75,9 +84,11 @@
   .lastbar .ghostbtn{margin-left:8px;padding:5px 11px}
 
   /* 예약 현황 */
-  .bkread{display:flex;align-items:center;gap:8px 12px;margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.5}
-  .bkread .ghostbtn{color:var(--accent);background:var(--accent-soft);border-color:transparent;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;flex:none}
-  .bkread b{color:var(--fg)}
+  .cptop{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .cptop b{color:var(--fg)}
+  .cpnone{margin-top:10px;font-weight:800;color:var(--ok)}
+  .cprow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:7px;font-size:13px;font-variant-numeric:tabular-nums}
+  .cprow .pill.chg{background:var(--new-soft);color:var(--new)}
   .bk{padding:11px 0;border-top:1px solid var(--line)}
   .bk:first-child{border-top:0;padding-top:2px}
   .bkh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
@@ -114,7 +125,7 @@
   .tab[aria-selected="true"] .n{background:var(--accent-soft);color:var(--accent)}
   @media(max-width:520px){ .mainnav{display:none} .sitebar{gap:8px} .upd{gap:7px;font-size:11px} .srcs{gap:0 5px} .srcbtn{padding:0 10px} .srcbtn span{display:none} }
   @media(max-width:350px){ .brand small{display:none} }
-  @media(max-width:520px){ .tab{flex:1;padding-inline:6px} }
+  @media(max-width:520px){ .tab{flex:1 1 auto;padding-inline:4px} }
 
   main{padding-block:14px 8px}
   h2.sec{font-size:13px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--fg)}
@@ -351,20 +362,23 @@
     <div class="tabs" role="tablist">
       <button class="tab" id="tab-seats" role="tab" aria-selected="true">가능한 좌석</button>
       <button class="tab" id="tab-target" role="tab" aria-selected="false">내 여행<span class="n" id="tabTripN" hidden></span></button>
+      <button class="tab" id="tab-compare" role="tab" aria-selected="false" hidden>실제 현황 비교</button>
     </div>
   </div>
 </header>
+<div class="setupbar" id="setupBar" hidden><div class="wrap"><span id="setupMsg"></span><button class="addbtn" id="setupGo"></button><button class="ghostbtn" id="setupLater">나중에</button></div></div>
 <div class="lastbar" id="lastBar" role="status" hidden><div class="wrap"><span id="lastMsg"></span><button class="ghostbtn" id="lastRetry">다시 받기</button></div></div>
 
 <section class="lock" id="lock" hidden aria-labelledby="lockTitle">
   <div class="brandmark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="7.2" width="8" height="5.6" rx="1.4" fill="#fff"/><path d="M5.6 7.2V5.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="#fff" stroke-width="1.4"/></svg></div>
   <h1 id="lockTitle">왓치 열기</h1>
   <p id="lockSub">비밀번호를 넣어 주세요</p>
-  <div id="fingerWrap" hidden><button class="big" id="fingerBtn" type="button">지문으로 열기</button><div class="or">또는 비밀번호</div></div>
+  <div id="fingerWrap" hidden><button class="big finger" id="fingerBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 9.5a7.5 7.5 0 0 1 14 0M4.5 14.5c.4-1 .5-2 .5-3M8 20c1.2-2 1.7-4.500 1.700-7a2.300 2.300 0 0 1 4.600 0c0 1-.1 2-.3 3M12 13c0 3-.7 5.700-2 8M6.200 17.500c.7-1.500 1-3 1-4.700a4.800 4.800 0 0 1 9.600 0c0 2.700-.4 5-1.200 7.200M19.300 12.500c.1 1.800 0 3.500-.4 5"/></g></svg>지문으로 열기</button><button class="linkpw" id="usePw" type="button">비밀번호로 열기</button></div>
   <form id="pwForm" autocomplete="on">
     <input type="text" name="username" autocomplete="username" value="watch" hidden>
     <input type="password" id="pw" name="password" autocomplete="current-password" aria-label="비밀번호" placeholder="비밀번호" required>
     <label class="show"><input type="checkbox" id="pwShow"> 비밀번호 보기</label>
+    <div class="fopt" id="fingerOptWrap" hidden><label><input type="checkbox" id="fingerOpt" checked> <span id="fingerOptText">다음부터 지문으로 열기</span></label><p id="fingerWhy" hidden></p></div>
     <button class="big" id="pwBtn" type="submit">열기</button>
   </form>
   <div class="msg" id="lockMsg" role="alert"></div>
@@ -408,8 +422,7 @@
     <div class="tripbanner" id="tripBanner" hidden>이 기기에서만 바꾼 여행이 있어요. <button class="ghostbtn" id="revertTrips">되돌리기</button></div>
 
     <div id="bkWrap" hidden>
-      <h2 class="sec">예약 현황 <span class="tgtcount" id="bkCount"></span></h2>
-      <div class="bkread"><a class="ghostbtn" href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">예약현황 새로 읽기 ↗</a><span>채팅에서 <b>'현황 보자'</b>라고 적어 주세요<br><span id="bkChecked"></span></span></div>
+      <h2 class="sec">예약 현황 <span class="tgtcount" id="bkCount"></span><button class="more" id="goCompare">실제 현황 비교</button></h2>
       <div class="card" id="bkList"></div>
     </div>
 
@@ -453,7 +466,18 @@
     </div>
   </section>
 
-  <div class="lockbar" id="lockBar" hidden><button class="ghostbtn" id="fingerOn" hidden>이 휴대폰에서 지문으로 열기</button><button class="ghostbtn" id="installApp" hidden>앱으로 설치</button><button class="ghostbtn" id="reloadApp" hidden>새로고침</button><button class="ghostbtn" id="lockNow">잠그기</button><span id="lockBarMsg" role="status"></span></div>
+  <!-- ③ 실제 현황 비교: 대한항공 계정에서 마지막으로 읽은 결과(잠긴 자료에만 있음) -->
+  <section id="panel-compare" hidden>
+    <h2 class="sec">실제 현황 비교</h2>
+    <div class="card" id="cpNow"></div>
+    <div class="card">
+      <div class="drafthd">새로 비교하기</div>
+      <div class="draftsub">비교는 클로드 채팅에서 해요. 채팅을 열고 <b>'현황 보자'</b>라고 적으면 대한항공 로그인 화면이 채팅에 떠요. 로그인해 주시면 예약을 읽어서 결과를 여기에 올려 드려요.</div>
+      <a class="srcgo" href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">클로드 채팅 열기 ↗</a>
+    </div>
+  </section>
+
+  <div class="lockbar" id="lockBar" hidden><button class="ghostbtn" id="fingerOn" hidden></button><button class="ghostbtn" id="installApp" hidden>앱으로 설치</button><button class="ghostbtn" id="reloadApp" hidden>새로고침</button><button class="ghostbtn" id="lockNow">잠그기</button><span id="lockBarMsg" role="status"></span></div>
   <p class="foot" id="foot" hidden>
     <b>왓치(watch)</b> · 개인/가족용 대한항공 마일리지 좌석 보드 · 매일 자동 갱신.<br>
     편도 프레스티지(비즈) 1인 공제 <b>62,500마일</b>(평수기)·성수기 92,500·세금 별도.<br>
@@ -465,7 +489,7 @@
 
 <div class="sheetbg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDate"></div></div>
 
-<script src="vault.js?v=1"></script>
+<script src="vault.js?v=2"></script>
 <script>
 const DOW=["일","월","화","수","목","금","토"];
 // 대한민국 공휴일(관공서 공휴일 + 대체공휴일). 캘린더 범위(2026-11~2028-01)에 맞춰 수록. 연장 시 추가.
@@ -554,7 +578,11 @@ function loadBoard(){
 }
 
 // ---- 잠금 ----
-const OPEN_KEY="watch_open", FINGER_KEY="watch_finger", IDLE_MS=30*60e3;
+const APP=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;   // 홈 화면 아이콘으로 연 앱
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+// 브라우저에서는 30분, 앱에서는 5분 넘게 자리를 비우면 다시 잠근다. 앱은 닫았다 열 때마다 다시 확인한다
+const OPEN_KEY="watch_open", FINGER_KEY="watch_finger", IDLE_MS=(APP?5:30)*60e3;
+const FINGER=IOS?"얼굴·지문":"지문";
 let LOCK=null, KEY=null;
 function getJson(name){ return fetch(name+_bust,{cache:"no-store"}).then(noteLast).then(r=>{ if(r.status===404) return null; if(!r.ok) throw new Error(r.status); return r.json(); }); }
 function ssGet(){ try{ return JSON.parse(sessionStorage.getItem(OPEN_KEY)); }catch(e){ return null; } }
@@ -565,19 +593,28 @@ function lockSay(t){ $("#lockMsg").textContent=t||""; }
 async function openBoard(key){
   const box=await getJson("private.enc.json");
   PRIV=box?await WatchVault.unseal(LOCK,key,box):null;
-  KEY=key; ssSet(); loadBoard();
+  KEY=key; if(!APP) ssSet(); loadBoard();
   $("#lockBar").hidden=false;
-  $("#fingerOn").hidden=!!fingerRec()||!(await WatchVault.fingerReady());
+  const no=WatchVault.isPhone()?await WatchVault.fingerProblem():"pc";
+  $("#fingerOn").hidden=!fingerRec()&&!!no; fingerBtnText();
 }
-function relock(){ ssDel(); location.reload(); }
+function relock(byHand){ ssDel(); if(byHand) try{ sessionStorage.setItem("watch_wait","1"); }catch(e){} location.reload(); }
 async function startLock(){
   if(!window.isSecureContext||!window.crypto||!crypto.subtle){ $("#lock").hidden=false; lockSay("이 브라우저에서는 열 수 없어요. 크롬이나 사파리로 열어 주세요."); return; }
-  const s=ssGet();
-  if(s&&s.pub===LOCK.pub&&Date.now()-s.t<IDLE_MS){ try{ return await openBoard(WatchVault.un(s.k)); }catch(e){ ssDel(); } }
+  const s=ssGet(); if(APP) ssDel();      // 앱에서는 스스로 새로고침한 직후에만 이어서 연다
+  if(s&&s.pub===LOCK.pub&&Date.now()-s.t<(APP?20e3:IDLE_MS)){ try{ return await openBoard(WatchVault.un(s.k)); }catch(e){ ssDel(); } }
   $("#lock").hidden=false;
   const finger=!!fingerRec()&&await WatchVault.fingerReady();
-  $("#fingerWrap").hidden=!finger;
-  if(finger) $("#lockSub").textContent="지문으로 열거나 비밀번호를 넣어 주세요";
+  $("#fingerWrap").hidden=!finger; $("#pwForm").hidden=finger;
+  if(!finger){                                        // 휴대폰에서는 지문 선택 칸을 늘 보여 주고, 안 되는 기기면 이유를 적는다
+    if(!WatchVault.isPhone()) return;
+    const why=await WatchVault.fingerProblem(); $("#fingerOptWrap").hidden=false; $("#fingerOptText").textContent="다음부터 "+FINGER+"으로 열기";
+    $("#fingerOpt").disabled=!!why; if(why) $("#fingerOpt").checked=false; $("#fingerWhy").hidden=!why; $("#fingerWhy").textContent=why||"";
+    return;
+  }
+  $("#lockSub").textContent="지문을 확인하면 열려요";
+  let wait=null; try{ wait=sessionStorage.getItem("watch_wait"); sessionStorage.removeItem("watch_wait"); }catch(e){}
+  if(!wait&&!document.hidden) tryFinger(true);        // 바로 지문을 묻는다. 브라우저가 막으면 큰 버튼을 누르면 된다
 }
 $("#pwShow").onchange=e=>{ $("#pw").type=e.target.checked?"text":"password"; };
 $("#pwForm").onsubmit=async e=>{
@@ -586,37 +623,72 @@ $("#pwForm").onsubmit=async e=>{
   try{
     const k=await WatchVault.openWithPassword(LOCK,$("#pw").value);
     if(!k) lockSay("비밀번호가 맞지 않아요.");
-    else { $("#pw").value=""; await openBoard(k); }
+    else { $("#pw").value=""; await openBoard(k); if(!$("#fingerOptWrap").hidden&&$("#fingerOpt").checked) await turnOnFinger(); showSetup(); }
   }catch(err){ lockSay("자료를 열지 못했어요. 잠시 뒤 다시 해 주세요."); }
   b.disabled=false; b.textContent="열기";
 };
-$("#fingerBtn").onclick=async()=>{
-  lockSay("");
-  let k=null; try{ k=await WatchVault.openWithFinger(fingerRec()); }catch(e){ lockSay("지문으로 열지 못했어요. 다시 하거나 비밀번호를 넣어 주세요."); return; }
+let asking=false;
+async function tryFinger(auto){
+  if(asking||KEY) return; asking=true; lockSay("");
+  let k=null;
+  try{ k=await WatchVault.openWithFinger(fingerRec()); }
+  catch(e){ asking=false; if(auto&&e&&e.name==="NotAllowedError") return; usePw(); lockSay("지문으로 열지 못했어요. 다시 하거나 비밀번호를 넣어 주세요."); return; }
   try{ await openBoard(k); }catch(e){ lockSay("자료를 열지 못했어요. 잠시 뒤 다시 해 주세요."); }
-};
+  asking=false;
+}
+function usePw(){ $("#pwForm").hidden=false; $("#usePw").hidden=true; }
+$("#fingerBtn").onclick=()=>tryFinger(false);
+$("#usePw").onclick=()=>{ usePw(); $("#pw").focus(); };
+function fingerBtnText(){ $("#fingerOn").textContent=fingerRec()?FINGER+" 끄기":FINGER+" 켜기"; }
+let fingerNote="";                                   // 방금 한 등록의 결과(맨 위 줄에 보여 준다)
+async function turnOnFinger(){
+  fingerNote="";
+  try{ lsSet(FINGER_KEY,JSON.stringify(await WatchVault.enrollFinger(LOCK,KEY))); if(!fingerRec()) throw new Error("no-store"); }
+  catch(e){
+    const n=e&&(e.message==="no-prf"||e.message==="no-store"?e.message:e.name)||"?";
+    fingerNote=FINGER+"을 켜지 못했어요. "+({"no-prf":"이 휴대폰의 패스키 저장소가 이 방식을 지원하지 않아요. 크롬으로 열고, 저장할 곳은 구글 비밀번호 관리자를 골라 주세요.","no-store":"이 브라우저가 저장을 막고 있어요. 시크릿 창이면 일반 창으로 열어 주세요.",
+      NotAllowedError:"확인을 취소했거나 시간이 지났어요.",InvalidStateError:"이미 등록된 기기라고 나와요. 다시 해 주세요."}[n]||"크롬에서 열어 다시 해 주세요.")+" ("+n+")";
+  }
+  $("#fingerOn").hidden=false; fingerBtnText();
+}
 $("#fingerOn").onclick=async()=>{
-  const m=$("#lockBarMsg"); m.textContent="";
-  try{ lsSet(FINGER_KEY,JSON.stringify(await WatchVault.enrollFinger(LOCK,KEY))); $("#fingerOn").hidden=true; m.textContent="다음부터 이 휴대폰에서는 지문으로 열려요."; }
-  catch(e){ m.textContent=e&&e.message==="no-prf"?"이 휴대폰의 지문 저장소는 이 방식을 지원하지 않아요. 비밀번호로 열어 주세요.":"지문을 등록하지 못했어요. 비밀번호로는 계속 열 수 있어요."; }
+  const m=$("#lockBarMsg");
+  if(fingerRec()){ try{ localStorage.removeItem(FINGER_KEY); }catch(e){} fingerBtnText(); m.textContent="다음부터 비밀번호로 열려요."; return; }
+  m.textContent=""; await turnOnFinger(); m.textContent=fingerNote||"다음부터 "+FINGER+"으로 열려요.";
 };
-$("#lockNow").onclick=relock;
-document.addEventListener("visibilitychange",()=>{   // 30분 넘게 안 쓴 화면은 다시 잠근다
+$("#lockNow").onclick=()=>relock(true);
+let awayAt=Date.now();
+document.addEventListener("visibilitychange",()=>{   // 오래 비운 화면은 다시 잠근다
   if(!KEY) return;
-  if(document.hidden) ssSet(); else { const s=ssGet(); if(!s||Date.now()-s.t>IDLE_MS) relock(); }
+  if(document.hidden){ awayAt=Date.now(); if(!APP) ssSet(); } else if(Date.now()-awayAt>IDLE_MS) relock();
 });
 
 // ---- 앱(홈 화면 설치) ----
-const APP=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
 if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
 function refreshPage(){ if(KEY) ssSet(); location.reload(); }
 let INSTALL=null;
-addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); INSTALL=e; $("#installApp").hidden=false; });
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); INSTALL=e; $("#installApp").hidden=false; if(!setupStep) showSetup(); });
 addEventListener("appinstalled",()=>{ INSTALL=null; $("#installApp").hidden=true; });
-$("#installApp").onclick=async()=>{ if(!INSTALL) return; INSTALL.prompt(); await INSTALL.userChoice; INSTALL=null; $("#installApp").hidden=true; };
-$("#reloadApp").hidden=!APP; $("#reloadApp").onclick=refreshPage;
-$("#lastRetry").onclick=refreshPage;
-addEventListener("online",()=>{ if(!$("#lastBar").hidden&&!$("#pw").value) refreshPage(); });
+async function installApp(){ if(!INSTALL) return; INSTALL.prompt(); await INSTALL.userChoice; INSTALL=null; $("#installApp").hidden=true; }
+$("#installApp").onclick=installApp;
+// 휴대폰에서 연 뒤 맨 위에 한 줄: 지문 등록 결과, 그다음 홈 화면 아이콘 만들기
+let setupStep=null, setupDone=false;
+function showSetup(){
+  const phone=WatchVault.isPhone(), later=Date.now()-(+(lsGet("watch_setup_later")||0))<7*864e5;
+  setupStep=!KEY||!phone?null: fingerNote?"retry": later||APP?null: IOS?"ios": INSTALL?"install":null;
+  const done=fingerRec()&&!$("#fingerOptWrap").hidden&&$("#fingerOpt").checked&&!setupDone; setupDone=setupDone||done;
+  $("#setupBar").hidden=!setupStep&&!done;
+  $("#setupMsg").textContent=(done?FINGER+"을 켰어요. 다음부터 "+FINGER+"으로 열려요. ":"")+({retry:fingerNote,ios:"공유 버튼에서 '홈 화면에 추가'를 누르면 아이콘이 생겨요. 아이콘으로 처음 열 때는 비밀번호를 한 번 더 넣어 주세요.",install:"홈 화면에 왓치 아이콘을 만들까요?"}[setupStep]||"");
+  $("#setupGo").hidden=!setupStep; $("#setupGo").textContent={retry:"다시 하기",ios:"알겠어요",install:"아이콘 만들기"}[setupStep]||"";
+  $("#setupLater").hidden=setupStep==="ios"; $("#setupLater").textContent=setupStep?"나중에":"닫기";
+}
+function closeSetup(){ if(setupStep==="ios"||setupStep==="install") lsSet("watch_setup_later",String(Date.now())); fingerNote=""; $("#setupBar").hidden=true; }
+$("#setupLater").onclick=closeSetup;
+$("#setupGo").onclick=async()=>{
+  if(setupStep==="retry"){ await turnOnFinger(); showSetup(); }
+  else if(setupStep==="install"){ await installApp(); closeSetup(); }
+  else closeSetup();
+};
 // 켜 둔 채 다시 돌아왔을 때 새 화면이나 새 자료가 올라와 있으면 바로 새로 받는다
 let VER=null, checkedAt=Date.now();
 const version=()=>Promise.all(["./","data.json","private.enc.json"].map(n=>fetch(n+"?h="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>r.ok?(r.headers.get("last-modified")||r.headers.get("etag")||""):"")))
@@ -771,7 +843,7 @@ function boot(){
   document.querySelectorAll(".typesel").forEach(el=>el.onclick=e=>{ const b=e.target.closest("button"); if(b) toggleType(b.dataset.t); });
   refreshTgt();
 
-  $("#tab-seats").onclick=()=>setTab("seats"); $("#tab-target").onclick=()=>setTab("target");
+  $("#tab-seats").onclick=()=>setTab("seats"); $("#tab-target").onclick=()=>setTab("target"); $("#tab-compare").onclick=()=>setTab("compare"); $("#goCompare").onclick=()=>{ setTab("compare"); window.scrollTo({top:0}); };
   $("#goTarget").onclick=()=>{ setTab("target"); window.scrollTo({top:0}); };
   $("#contFilter").onclick=e=>{ const b=e.target.closest("button"); if(!b)return; setCont(b.dataset.v); };
   $("#jump").onchange=e=>{ const v=e.target.value; e.target.value=""; if(v) jumpTo(v); };
@@ -795,13 +867,12 @@ function boot(){
   $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
 
-  setTab(location.hash==="#target"?"target":"seats");
-  renderBookings(); renderTripStrip(); renderOverview(); renderTargetCal(); renderTargets(); renderSaveState();
+  setTab(location.hash==="#target"?"target":location.hash==="#compare"&&PRIV?"compare":"seats");
+  renderBookings(); renderCompareTab(); renderTripStrip(); renderOverview(); renderTargetCal(); renderTargets(); renderSaveState();
 }
 function setTab(t){
   state.tab=t;
-  $("#tab-seats").setAttribute("aria-selected",t==="seats"); $("#tab-target").setAttribute("aria-selected",t==="target");
-  $("#panel-seats").hidden=(t!=="seats"); $("#panel-target").hidden=(t!=="target");
+  ["seats","target","compare"].forEach(k=>{ $("#tab-"+k).setAttribute("aria-selected",t===k); $("#panel-"+k).hidden=(t!==k); });
   try{ history.replaceState(null,"","#"+t); }catch(e){}
 }
 function setCont(v){
@@ -1073,11 +1144,22 @@ function whoChip(p){
 function flights(){ return ((PRIV&&PRIV.flights)||[]).filter(f=>f.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)); }
 function renderBookings(){
   const fs=flights(); $("#bkWrap").hidden=!fs.length; $("#bkCount").textContent=fs.length;
-  $("#bkChecked").textContent=PRIV&&PRIV.checked_at?`대한항공 계정 확인 ${fmtUpd(PRIV.checked_at).slice(5)}`:"";
   $("#bkList").innerHTML=fs.map(f=>`<div class="bk"><div class="bkh">${plane(f.from==="인천"?"out":"in")}${fmtDate(f.date)} ${esc(f.from)} → ${esc(f.to)}${f.code?`<span class="bkc">${esc(f.code)}</span>`:""}</div>`+
     `<div class="bkt">${esc(f.flight)} · ${esc(f.dep)} 출발 → ${esc(f.arr)}${f.arrDate&&f.arrDate!==f.date?` (${fmtShort(f.arrDate)})`:""} 도착</div>`+
     `<div class="bkp">${(f.people||[]).map(whoChip).join("")}</div>${f.note?`<div class="bkn">${esc(f.note)}</div>`:""}</div>`).join("")+
     (PRIV&&PRIV.checked?`<div class="bkt" style="margin-top:8px">이름 옆에 표시가 없으면 프레스티지 보너스예요.</div>`:"");
+}
+
+// 실제 현황 비교: 계정에서 읽을 때마다 account.py가 만든 결과를 여행별로 보여 준다
+function renderCompareTab(){
+  const c=PRIV&&PRIV.compare; $("#tab-compare").hidden=$("#goCompare").hidden=!PRIV; if(!PRIV) return;
+  if(!c){ $("#cpNow").innerHTML='<div class="cptop">아직 비교한 기록이 없어요.</div>'; return; }
+  const items=c.items||[], ask=c.ask||[], by={}; items.forEach(x=>(by[x.code]=by[x.code]||[]).push(x)); ask.forEach(x=>(by[x.code]=by[x.code]||[]).push({...x,kind:"확인 필요",who:"",what:"계정에 예약이 없어요"}));
+  const head=code=>{ const t=(PRIV.trips||[]).find(t=>t.code===code)||{}; return `<div class="bkh"><span class="bkc">${esc(code)}</span>${esc(t.city||"")} <span class="cpd">${[t.out,t.in].filter(Boolean).map(fmtShort).join(" ~ ")}</span></div>`; };
+  const cls=k=>/확정|새 예약/.test(k)?"yes":/대기/.test(k)?"wait":"chg";
+  $("#cpNow").innerHTML=`<div class="cptop"><span>마지막 확인 <b>${fmtUpd(c.at)}</b></span><span>예약 <b>${esc(c.count)}건</b></span>${c.prev?`<span>그 전 기록 ${fmtUpd(c.prev)}</span>`:""}</div>`+
+    (!c.prev?'<div class="cpnone">처음 확인한 기록이에요. 다음부터 달라진 점을 보여 드려요.</div>':!Object.keys(by).length?'<div class="cpnone">그 전 기록과 달라진 것이 없어요.</div>':
+      Object.keys(by).sort().map(k=>`<div class="bk" style="border-top:1px solid var(--line);margin-top:10px;padding-top:11px">${head(k)}`+by[k].map(x=>`<div class="cprow"><span class="pill ${cls(x.kind)}">${esc(x.kind)}</span><span>${fmtShort(x.date)} ${esc(x.flight)}${x.who?` · <b>${esc(x.who)}</b>`:""}${x.what?` · ${esc(x.what)}`:""}</span></div>`).join("")+`</div>`).join(""));
 }
 
 // 내 여행 목록

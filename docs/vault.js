@@ -60,11 +60,16 @@
     if(!prf) throw new Error("no-prf");
     return unwrapForDevice(prf,rec);
   }
-  async function fingerReady(){
-    try{
-      const phone=/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches);
-      return phone&&!!root.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
-    }catch(e){ return false; }
+  const isPhone=()=>/Android|iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&matchMedia("(pointer:coarse)").matches);
+  // 지문을 쓸 수 없으면 이유와 할 일을 한 줄로, 쓸 수 있으면 null
+  async function fingerProblem(){
+    const ua=navigator.userAgent, ios=/iPhone|iPad|iPod|Macintosh/.test(ua), go=ios?"사파리":"크롬";
+    if(/; wv\)|KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|DaumApps/i.test(ua)) return "다른 앱 안에서 열려 있어 지문을 쓸 수 없어요. 메뉴에서 "+(ios?"사파리로":"크롬으로")+" 열어 주세요.";
+    if(!root.PublicKeyCredential||!navigator.credentials) return "이 브라우저는 지문 열기를 지원하지 않아요. "+go+"에서 이 주소를 열어 주세요.";
+    try{ const c=PublicKeyCredential.getClientCapabilities&&await PublicKeyCredential.getClientCapabilities(); if(c&&c["extension:prf"]===false) return "이 브라우저는 지문 열기를 지원하지 않아요. "+go+" 최신 버전에서 열어 주세요."; }catch(e){}
+    try{ if(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()) return null; }catch(e){}
+    return "휴대폰에 지문이나 화면 잠금이 켜져 있는지 봐 주세요."+(/SamsungBrowser/.test(ua)?" 켜져 있으면 크롬에서 이 주소를 열어 주세요.":"");
   }
-  root.WatchVault={openWithPassword,unseal,enrollFinger,openWithFinger,fingerReady,wrapForDevice,unwrapForDevice,b64,un};
+  const fingerReady=async()=>isPhone()&&!await fingerProblem();
+  root.WatchVault={openWithPassword,unseal,enrollFinger,openWithFinger,fingerReady,fingerProblem,isPhone,wrapForDevice,unwrapForDevice,b64,un};
 })(typeof window!=="undefined"?window:globalThis);

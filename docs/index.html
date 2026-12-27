@@ -75,6 +75,9 @@
   .lastbar .ghostbtn{margin-left:8px;padding:5px 11px}
 
   /* 예약 현황 */
+  .bkread{display:flex;align-items:center;gap:8px 12px;margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.5}
+  .bkread .ghostbtn{color:var(--accent);background:var(--accent-soft);border-color:transparent;text-decoration:none;display:inline-flex;align-items:center;min-height:40px;flex:none}
+  .bkread b{color:var(--fg)}
   .bk{padding:11px 0;border-top:1px solid var(--line)}
   .bk:first-child{border-top:0;padding-top:2px}
   .bkh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
@@ -406,6 +409,7 @@
 
     <div id="bkWrap" hidden>
       <h2 class="sec">예약 현황 <span class="tgtcount" id="bkCount"></span></h2>
+      <div class="bkread"><a class="ghostbtn" href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">예약현황 새로 읽기 ↗</a><span>채팅에서 <b>'현황 보자'</b>라고 적어 주세요<br><span id="bkChecked"></span></span></div>
       <div class="card" id="bkList"></div>
     </div>
 
@@ -1069,10 +1073,11 @@ function whoChip(p){
 function flights(){ return ((PRIV&&PRIV.flights)||[]).filter(f=>f.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)); }
 function renderBookings(){
   const fs=flights(); $("#bkWrap").hidden=!fs.length; $("#bkCount").textContent=fs.length;
+  $("#bkChecked").textContent=PRIV&&PRIV.checked_at?`대한항공 계정 확인 ${fmtUpd(PRIV.checked_at)}`:"";
   $("#bkList").innerHTML=fs.map(f=>`<div class="bk"><div class="bkh">${plane(f.from==="인천"?"out":"in")}${fmtDate(f.date)} ${esc(f.from)} → ${esc(f.to)}${f.code?`<span class="bkc">${esc(f.code)}</span>`:""}</div>`+
     `<div class="bkt">${esc(f.flight)} · ${esc(f.dep)} 출발 → ${esc(f.arr)}${f.arrDate&&f.arrDate!==f.date?` (${fmtShort(f.arrDate)})`:""} 도착</div>`+
     `<div class="bkp">${(f.people||[]).map(whoChip).join("")}</div>${f.note?`<div class="bkn">${esc(f.note)}</div>`:""}</div>`).join("")+
-    (PRIV&&PRIV.checked?`<div class="bkt" style="margin-top:8px">이름 옆에 표시가 없으면 프레스티지 보너스예요. ${esc(PRIV.checked)}</div>`:"");
+    (PRIV&&PRIV.checked?`<div class="bkt" style="margin-top:8px">이름 옆에 표시가 없으면 프레스티지 보너스예요.</div>`:"");
 }
 
 // 내 여행 목록

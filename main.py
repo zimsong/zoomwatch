@@ -18,7 +18,7 @@ import os
 import sys
 from datetime import datetime
 
-from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct, compare
+from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct, direct_alert, compare
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WATCHLIST_PATH = os.path.join(ROOT, "config", "watchlist.json")
@@ -32,6 +32,8 @@ DAILY_NEW_PATH = os.path.join(ROOT, "state", "daily_new.json")
 GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
 DIRECT_PATH = os.path.join(ROOT, "docs", "direct.json")
 COMPARE_LOG_PATH = os.path.join(ROOT, "state", "compare_log.json")
+DIRECT_SEEN_PATH = os.path.join(ROOT, "state", "direct_seen.json")
+SENT_LOG_PATH = os.path.join(ROOT, "state", "sent_log.json")
 
 
 def load_watches():
@@ -132,6 +134,10 @@ def main():
         except Exception as e:
             print(f"::warning:: 히스토리 기록 실패: {type(e).__name__}: {e}")
 
+    # 같은 좌석을 여러 알림이 겹쳐 보내지 않도록 최근 보낸 좌석을 기억한다
+    now = datetime.now(board.KST)
+    sent = guard.load(SENT_LOG_PATH, {})
+
     # 타겟 여행 알림: trips.json의 여행 날짜에 좌석이 새로 뜨면 알림
     if bd is not None:
         try:
@@ -143,6 +149,7 @@ def main():
                     print(tmsg)
                     try:
                         notify.notify(tmsg)
+                        direct_alert.record(sent, "trip", ["|".join(a) for a in t_alerts], now)
                     except Exception as e:
                         print(f"::error:: 타겟 알림 발송 실패: {type(e).__name__}: {e}")
                 else:
@@ -152,10 +159,29 @@ def main():
         except Exception as e:
             print(f"::warning:: 타겟 알림 처리 실패: {type(e).__name__}: {e}")
 
+    # 직접 수집 자료에 새로 뜬 프레스티지 좌석: 모든 날짜
+    try:
+        fresh, dstate = direct_alert.check(DIRECT_PATH, guard.load(DIRECT_SEEN_PATH, {}), now)
+        rows = [r for r in fresh if not direct_alert.sent_elsewhere(sent, "direct", "|".join(r[:3]), now)]
+        print(f"직접 수집 새 좌석 {len(fresh)}건 (이미 알린 {len(fresh) - len(rows)}건 제외)")
+        dmsg = direct_alert.format_msg(rows)
+        if dmsg:
+            print(dmsg)
+            notify.notify(dmsg)
+            direct_alert.record(sent, "direct", ["|".join(r[:3]) for r in rows], now)
+        guard.save(DIRECT_SEEN_PATH, dstate)
+    except Exception as e:
+        # 상태를 저장하지 않아 다음 실행에서 다시 알린다
+        print(f"::error:: 직접 수집 알림 실패: {type(e).__name__}: {e}")
+
     prev = load_prev_snapshot()
     first_run = not prev  # 첫 실행이면 전부 '신규'로 쏟아지지 않게 알림은 건너뛰고 기준선만 저장
 
     alerts, snapshot = logic.run(enabled, records, prev)
+    found = len(alerts)
+    alerts = direct_alert.drop_sent_records(alerts, sent, now)
+    if found != len(alerts):
+        print(f"이미 알린 좌석과 겹치는 {found - len(alerts)}건 제외")
     snapshot, held = guard.protect_snapshot(prev, snapshot, datetime.now(board.KST).strftime("%Y-%m-%d"))
     if held:
         print(f"::warning:: 알림 기준 유지: {', '.join('/'.join(g) for g in held[:10])} (총 {len(held)}묶음)")
@@ -165,6 +191,7 @@ def main():
 
     if first_run:
         print("첫 실행: 기준 스냅샷만 저장하고 알림은 생략합니다(다음 실행부터 '신규'가 의미를 가짐).")
+        guard.save(SENT_LOG_PATH, direct_alert.record(sent, "", [], now))
         save_snapshot(snapshot)
         return 0
 
@@ -174,12 +201,15 @@ def main():
         print(msg)
         try:
             notify.notify(msg)
+            direct_alert.record(sent, "zoom", {k for a in alerts for k in direct_alert.leg_keys(a["rec"])
+                                               if a["rec"].get("airline") == "KE" and a["rec"].get("trip") == "oneway"}, now)
         except Exception as e:
             print(f"::error:: 알림 발송 실패: {type(e).__name__}: {e}")
             # 알림 실패해도 스냅샷은 저장(같은 좌석으로 반복 실패 방지). 필요시 이 줄을 빼면 재시도됨.
     else:
         print("새로 뜬 좌석 없음 — 알림 생략.")
 
+    guard.save(SENT_LOG_PATH, direct_alert.record(sent, "", [], now))
     save_snapshot(snapshot)
     return 0
 

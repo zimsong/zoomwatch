@@ -166,4 +166,12 @@ ZOOMWATCH_BASE=./_testfixture/data NOTIFY_PROVIDER=console python3 main.py
 - **U** 좌석승급 — 칸이 옅은 청록
 - **E** 일반석 보너스 — 바탕 없이 글자만. 대한항공에서 직접 수집하는 도시(밴쿠버)만 자료가 있다. zoommytrip 에는 일반석 자료가 없다.
 
-화면 위의 `표시 E U P` 단추로 유형별로 켜고 끌 수 있다. 여행 알림과 자료 대조는 P·U 만 다룬다(E 는 제외).
+화면 위의 `표시 E U P` 단추로 유형별로 켜고 끌 수 있다. 좌석 알림은 P 만, 자료 대조는 P·U 만 다룬다.
+
+## 새 좌석 알림이 나가는 경우
+
+- 여행 날짜(`docs/trips.json`)에 P 좌석이 새로 떴을 때
+- zoommytrip 자료에 감시 구간(`config/watchlist.json`)의 새 좌석이 떴을 때
+- 대한항공 직접 수집 자료에 새 P 좌석이 떴을 때(모든 날짜, `zoomwatch/direct_alert.py`)
+
+같은 좌석은 48시간 안에 다른 쪽에서 이미 알렸으면 다시 알리지 않는다.

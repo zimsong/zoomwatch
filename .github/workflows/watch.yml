@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main            # 앞 실행을 기다린 뒤에도 최신 상태에서 시작(같은 좌석을 두 번 알리지 않게)
 
       - uses: actions/setup-python@v5
         with:
@@ -53,6 +55,7 @@ jobs:
             git config user.email "actions@users.noreply.github.com"
             git add state/ docs/data.json history/
             git commit -m "update data"
+            git pull -q --rebase origin main   # 도는 동안 직접 수집 자료가 올라왔을 수 있다
             git push
           else
             echo "변화 없음 — 커밋 생략"

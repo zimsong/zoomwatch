@@ -1,0 +1,43 @@
+name: 보드 잠금 만들기
+
+# BOARD_PASSWORD 비밀 값으로 docs/lock.json을 한 번 만든다. 비밀번호는 로그에도 파일에도 남지 않는다.
+on:
+  workflow_dispatch:
+    inputs:
+      replace:
+        description: "비밀번호를 바꿨을 때만 켜기 (암호화한 자료도 다시 만들어야 함)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: zoomwatch
+  cancel-in-progress: false
+
+jobs:
+  lock:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q cryptography
+      - name: 잠금 파일 만들기
+        env:
+          BOARD_PASSWORD: ${{ secrets.BOARD_PASSWORD }}
+        run: python3 -m zoomwatch.vault init ${{ inputs.replace && '--replace' || '' }}
+      - name: 올리기
+        run: |
+          if [ -n "$(git status --porcelain docs/lock.json)" ]; then
+            git config user.name "zoomwatch-bot"
+            git config user.email "actions@users.noreply.github.com"
+            git add docs/lock.json
+            git commit -q -m "보드 잠금 파일"
+            git pull -q --rebase origin main
+            git push -q
+          fi

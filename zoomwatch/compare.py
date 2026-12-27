@@ -74,7 +74,7 @@ def run(built, direct_path, now=None):
 
 
 def log(result, path):
-    """기록에 한 줄씩 남기고(같은 두 시각 조합은 한 번만) 최근 기록을 돌려준다."""
+    """직접 수집 한 번마다 한 줄씩 기록하고 최근 기록을 돌려준다."""
     rows = []
     if os.path.exists(path):
         try:
@@ -86,10 +86,9 @@ def log(result, path):
         row = {"collected": result["collected"], "zoom_updated": result["zoom_updated"], "city": city,
                "rate": r["rate"], "both": r["both"],
                "only_direct": len(r["only_direct"]), "only_zoom": len(r["only_zoom"])}
-        same = [x for x in rows if x.get("city") == city and x.get("collected") == row["collected"]
-                and x.get("zoom_updated") == row["zoom_updated"]]
-        if not same:
-            rows.append(row)
+        # 직접 수집 한 번에 기록 한 줄: 같은 수집분은 가장 최근 비교로 바꿔 적는다
+        rows = [x for x in rows if not (x.get("city") == city and x.get("collected") == row["collected"])]
+        rows.append(row)
     rows = rows[-KEEP_LOG:]
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:

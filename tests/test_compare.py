@@ -46,7 +46,7 @@ class CompareTest(unittest.TestCase):
             res = compare.run(built, p, now=now)
             self.assertEqual(res["cities"]["밴쿠버"]["rate"], 1.0)
             self.assertEqual(len(compare.log(res, lg)), 1)
-            self.assertEqual(len(compare.log(res, lg)), 1)      # 같은 조합은 다시 적지 않는다
+            self.assertEqual(len(compare.log(res, lg)), 1)      # 같은 수집분은 한 줄만 남긴다
             self.assertIsNone(compare.run(built, os.path.join(t, "none.json"), now=now))
 
 

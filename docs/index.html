@@ -407,7 +407,7 @@ function renderCompare(){
     html += i===0 ? `<summary>${head}</summary>${body}` : `<div class="cmprow" style="font-weight:600">${head}</div>${body}`;
   });
   const tr=(c.trend||[]).slice(-7).map(x=>`${fmtUpd(x.collected).slice(5,10)} ${pct(x.rate)}`).join(" · ");
-  html += `<div class="cmpnote">대한항공 직접 수집 ${fmtUpd(c.collected)} / zoommytrip ${fmtUpd(c.zoom_updated)} 기준, ${Object.values(c.cities)[0].range.join(" ~ ")} 범위. `+
+  html += `<div class="cmpnote">대한항공 직접 수집 ${fmtUpd(c.collected)} / zoommytrip 가져온 시각 ${fmtUpd(c.zoom_updated)}, ${Object.values(c.cities)[0].range.join(" ~ ")} 범위. `+
     `두 자료는 찍힌 시각이 달라 일부 차이는 그 사이 좌석이 바뀐 것입니다. 달력에는 대한항공 직접 수집 값을 씁니다.`+(tr?`<br>최근 기록: ${tr}`:"")+`</div>`;
   el.innerHTML=html;
 }

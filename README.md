@@ -145,3 +145,17 @@ ZOOMWATCH_BASE=./_testfixture/data NOTIFY_PROVIDER=console python3 main.py
 왕복 컬럼: route, city, cabin, dep_date, ret_date, nights, dep_time, ret_time, min_seats, award_region, miles_low, miles_peak, out_seats, ret_seats, is_new
 편도 컬럼: date, direction(outbound/inbound), route, city, dep_time, first, business, upgrade, award_region, is_new  (월별 parts 파일)
 ```
+
+## 대한항공 직접 수집 (회사 PC 크롬)
+
+대한항공 '보너스 좌석 조회'는 로그인 없이 열리지만, 자동화 브라우저(NAS 도커 등)의 조회 요청은 거절(HTTP 403)된다.
+그래서 사람이 쓰는 크롬에서 화면을 눌러 조회하고, 그때 브라우저가 받은 응답만 읽어 온다.
+
+1. 크롬에서 조회 화면을 열고 `tools/chrome_capture.js` 를 실행한다.
+2. 편도 · ICN→YVR · 가장 가까운 달로 조회한 뒤 '다음 달'을 12번 누른다. 뒤로 가서 출발/도착을 바꿔 한 번 더.
+3. `__zw.part('ICN', 0)` … 로 조각을 꺼내 한 줄씩 `capture.jsonl` 에 적는다.
+4. `python3 tools/import_capture.py capture.jsonl` → `docs/direct.json` (검사값이 틀리면 쓰지 않는다).
+5. `docs/direct.json` 을 올리면 워크플로가 바로 돌아 보드에 반영한다.
+
+`docs/direct.json` 이 48시간 안의 것이면 그 도시는 직접 수집 값을 쓰고, 아니면 zoommytrip 값으로 돌아간다.
+덮어쓰기 전에 두 자료를 맞대어 본 결과(일치율, 한쪽에만 있는 날짜)는 보드 위쪽 '자료 대조'와 `state/compare_log.json` 에 남는다.

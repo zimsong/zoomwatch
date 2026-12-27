@@ -1073,7 +1073,7 @@ function whoChip(p){
 function flights(){ return ((PRIV&&PRIV.flights)||[]).filter(f=>f.date>=todayStr()).sort((a,b)=>a.date.localeCompare(b.date)); }
 function renderBookings(){
   const fs=flights(); $("#bkWrap").hidden=!fs.length; $("#bkCount").textContent=fs.length;
-  $("#bkChecked").textContent=PRIV&&PRIV.checked_at?`대한항공 계정 확인 ${fmtUpd(PRIV.checked_at)}`:"";
+  $("#bkChecked").textContent=PRIV&&PRIV.checked_at?`대한항공 계정 확인 ${fmtUpd(PRIV.checked_at).slice(5)}`:"";
   $("#bkList").innerHTML=fs.map(f=>`<div class="bk"><div class="bkh">${plane(f.from==="인천"?"out":"in")}${fmtDate(f.date)} ${esc(f.from)} → ${esc(f.to)}${f.code?`<span class="bkc">${esc(f.code)}</span>`:""}</div>`+
     `<div class="bkt">${esc(f.flight)} · ${esc(f.dep)} 출발 → ${esc(f.arr)}${f.arrDate&&f.arrDate!==f.date?` (${fmtShort(f.arrDate)})`:""} 도착</div>`+
     `<div class="bkp">${(f.people||[]).map(whoChip).join("")}</div>${f.note?`<div class="bkn">${esc(f.note)}</div>`:""}</div>`).join("")+

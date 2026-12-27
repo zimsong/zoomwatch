@@ -2,6 +2,7 @@
 """텔레그램 연결 확인 (Actions의 telegram-check 가 실행).
 
 - TELEGRAM_CHAT_ID 가 없으면: 최근 봇에게 말을 건 방마다 그 방의 번호를 보내 준다.
+  온 말이 없으면 WAIT_SECONDS 동안 기다렸다가, 말을 걸자마자 답한다.
 - 있으면: 그 방에 시험 알림을 한 통 보낸다.
 공개 저장소라 로그가 공개되므로 토큰·방 번호·이름은 출력하지 않는다.
 """
@@ -9,6 +10,7 @@ import hashlib
 import json
 import os
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -28,12 +30,18 @@ def chat_ids(updates):
 
 
 def _get(token, method):
-    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/{method}", timeout=30) as r:
+    with urllib.request.urlopen(f"https://api.telegram.org/bot{token}/{method}", timeout=60) as r:
         return json.load(r).get("result")
 
 
 def get_updates(token):
-    return _get(token, "getUpdates") or []
+    """온 소식을 읽는다. 없으면 정해진 시간까지 기다린다(말을 걸면 바로 돌아온다)."""
+    end = time.monotonic() + int(os.environ.get("WAIT_SECONDS") or 0)
+    while True:
+        left = int(end - time.monotonic())
+        found = _get(token, f"getUpdates?timeout={max(0, min(left, 45))}") or []
+        if found or left <= 0:
+            return found
 
 
 def bot_mark(token):

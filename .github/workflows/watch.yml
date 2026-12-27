@@ -9,6 +9,8 @@ on:
     - cron: "23 4 * * *"   # KST 13:23
     - cron: "37 12 * * *"  # KST 21:37
   workflow_dispatch: {}      # 수동 실행 버튼
+  push:                      # NAS 수집기가 직접 수집 자료를 올리면 바로 보드에 반영
+    paths: ["docs/direct.json"]
 
 permissions:
   contents: write            # state/snapshot.json 커밋용

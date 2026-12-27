@@ -18,7 +18,7 @@ import os
 import sys
 from datetime import datetime
 
-from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard
+from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WATCHLIST_PATH = os.path.join(ROOT, "config", "watchlist.json")
@@ -30,6 +30,7 @@ TRIPS_PATH = os.path.join(ROOT, "docs", "trips.json")
 TRIPS_SEEN_PATH = os.path.join(ROOT, "state", "trips_seen.json")
 DAILY_NEW_PATH = os.path.join(ROOT, "state", "daily_new.json")
 GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
+DIRECT_PATH = os.path.join(ROOT, "docs", "direct.json")
 
 
 def load_watches():
@@ -79,8 +80,12 @@ def main():
     # 보드용 data.json 출력(매 실행, 알림 로직과 무관하게 전체 좌석을 보드로 내보냄)
     bd = None
     try:
-        bd = guard.protect_board(guard.load(DOCS_DATA_PATH, {}),
-                                 board.build_board_data(base=base), watched)
+        built = board.build_board_data(base=base)
+        # 대한항공 직접 수집 자료(NAS)가 새것이면 해당 도시는 그 값으로 덮어쓴다
+        dcities = direct.overlay(built, DIRECT_PATH)
+        if dcities:
+            print(f"직접 수집 자료 적용: {', '.join(dcities)} (수집 {built['direct']['collected']})")
+        bd = guard.protect_board(guard.load(DOCS_DATA_PATH, {}), built, watched)
         if bd.get("alert"):
             print(f"::warning:: 자료 이상: {len(bd['alert']['cities'])}개 도시의 이전 좌석을 유지합니다 "
                   f"({', '.join(bd['alert']['cities'][:10])})")

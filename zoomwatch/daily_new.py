@@ -10,7 +10,7 @@
 - 최초 실행(상태 없음)에는 기준선=현재라 신규 0건(한꺼번에 쏟아짐 방지).
 
 상태 파일: state/daily_new.json = {date, baseline:[key...], last:[key...]}
-key 형식: "city|dir|date|tag"  (dir: O 가는편 / I 오는편, tag: B 비즈 / U 업그레이드)
+key 형식: "city|dir|date|tag"  (dir: O 가는편 / I 오는편, tag: B 프레스티지 / U 좌석승급 / E 일반석)
 
 board.build_board_data() 결과(dict)의 각 좌석 is_new(seat[3])를 이 기준으로 덮어쓴다.
 (zoommytrip 자체 is_new 대신 우리의 '전날 대비' 기준을 쓴다.)
@@ -69,7 +69,10 @@ def mark_new(board_data, state_path):
         st = {"date": today, "baseline": sorted(baseline), "last": cur}
 
     _save(state_path, st)
-    new_keys = cur_set - baseline
+    # 기준선에 아예 없던 '도시·등급' 묶음은 신규로 치지 않는다.
+    # (자료 종류가 새로 붙은 날 — 예: 일반석 E 를 처음 싣는 날 — 전부가 '새로 뜬 좌석'이 되는 것을 막는다)
+    known = {(k.split("|")[0], k.split("|")[3]) for k in baseline if k.count("|") >= 3}
+    new_keys = {k for k in cur_set - baseline if (k.split("|")[0], k.split("|")[3]) in known}
 
     cnt = 0
     for c in board_data.get("cities", []):

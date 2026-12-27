@@ -18,7 +18,7 @@ import os
 import sys
 from datetime import datetime
 
-from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct
+from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct, compare
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WATCHLIST_PATH = os.path.join(ROOT, "config", "watchlist.json")
@@ -31,6 +31,7 @@ TRIPS_SEEN_PATH = os.path.join(ROOT, "state", "trips_seen.json")
 DAILY_NEW_PATH = os.path.join(ROOT, "state", "daily_new.json")
 GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
 DIRECT_PATH = os.path.join(ROOT, "docs", "direct.json")
+COMPARE_LOG_PATH = os.path.join(ROOT, "state", "compare_log.json")
 
 
 def load_watches():
@@ -81,11 +82,26 @@ def main():
     bd = None
     try:
         built = board.build_board_data(base=base)
-        # 대한항공 직접 수집 자료(NAS)가 새것이면 해당 도시는 그 값으로 덮어쓴다
+        # 덮어쓰기 전에 두 자료(대한항공 직접 수집 / zoommytrip)를 맞대어 정확도를 본다
+        cmp = None
+        try:
+            cmp = compare.run(built, DIRECT_PATH)
+            if cmp:
+                cmp["trend"] = compare.log(cmp, COMPARE_LOG_PATH)
+                for city, r in cmp["cities"].items():
+                    print(f"자료 대조 {city}: 일치율 {r['rate']:.1%} (둘 다 {r['both']} / 직접만 "
+                          f"{len(r['only_direct'])} / zoommytrip만 {len(r['only_zoom'])})")
+        except Exception as e:
+            print(f"::warning:: 자료 대조 실패: {type(e).__name__}: {e}")
+        # 대한항공 직접 수집 자료가 새것이면 해당 도시는 그 값으로 덮어쓴다
         dcities = direct.overlay(built, DIRECT_PATH)
         if dcities:
             print(f"직접 수집 자료 적용: {', '.join(dcities)} (수집 {built['direct']['collected']})")
         bd = guard.protect_board(guard.load(DOCS_DATA_PATH, {}), built, watched)
+        if cmp:
+            bd["compare"] = cmp
+        else:
+            bd.pop("compare", None)
         if bd.get("alert"):
             print(f"::warning:: 자료 이상: {len(bd['alert']['cities'])}개 도시의 이전 좌석을 유지합니다 "
                   f"({', '.join(bd['alert']['cities'][:10])})")

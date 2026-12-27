@@ -117,20 +117,15 @@ ZOOMWATCH_BASE=./_testfixture/data NOTIFY_PROVIDER=console python3 main.py
 
 ---
 
-## 5. 텔레그램으로 바꾸기 (카카오 알림이 약하면)
+## 5. 텔레그램 알림 연결
 
-1. 텔레그램에서 `@BotFather`로 봇 생성 → **봇 토큰** 받기.
-2. 가족 그룹방을 만들고 그 봇을 초대, 아무 메시지나 보낸 뒤
-   `https://api.telegram.org/bot<봇토큰>/getUpdates` 를 열어 그룹의 **chat id**(보통 `-100…`)를 확인.
-3. GitHub Secrets를 이렇게 바꿉니다:
+1. 텔레그램에서 `@BotFather` 에게 `/newbot` 을 보내 봇을 만들고 **봇 토큰**을 받는다.
+2. 만든 봇의 대화방을 열어 **시작(Start)** 을 누른다. 가족 방으로 받으려면 그 방에 봇을 초대한다.
+3. GitHub Secrets에 `TELEGRAM_BOT_TOKEN` 을 넣는다.
+4. Actions의 `telegram-check` 를 실행하면 봇이 그 방에 방 번호를 보낸다. 그 번호를 `TELEGRAM_CHAT_ID` 로 넣는다.
+5. `telegram-check` 를 한 번 더 실행하면 시험 알림이 온다. 이때부터 `watch` 도 텔레그램으로 알린다.
 
-| 이름 | 값 |
-|---|---|
-| `NOTIFY_PROVIDER` | `telegram` |
-| `TELEGRAM_BOT_TOKEN` | (봇 토큰) |
-| `TELEGRAM_CHAT_ID` | (그룹 chat id) |
-
-코드 수정 없이 알림 채널만 바뀝니다. 가족 전원이 그룹방에서 함께 받습니다.
+`NOTIFY_PROVIDER` 는 비워 두어도 된다(두 값이 있으면 텔레그램). 토큰과 방 번호는 로그에 남기지 않는다.
 
 ---
 

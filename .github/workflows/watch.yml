@@ -38,7 +38,8 @@ jobs:
       - name: Run zoomwatch
         env:
           ZOOMWATCH_FETCH: browser
-          NOTIFY_PROVIDER: ${{ secrets.NOTIFY_PROVIDER }}
+          # 따로 정하지 않았으면, 텔레그램 값 두 개가 모두 있을 때 텔레그램으로 보낸다
+          NOTIFY_PROVIDER: ${{ secrets.NOTIFY_PROVIDER || (secrets.TELEGRAM_BOT_TOKEN && secrets.TELEGRAM_CHAT_ID && 'telegram') || '' }}
           KAKAO_REST_API_KEY: ${{ secrets.KAKAO_REST_API_KEY }}
           KAKAO_REFRESH_TOKEN: ${{ secrets.KAKAO_REFRESH_TOKEN }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

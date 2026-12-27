@@ -3,7 +3,7 @@
 
 NOTIFY_PROVIDER 환경변수로 선택:
   kakao    : 카카오톡 '나에게 보내기' (대표님 본인 카톡으로)
-  telegram : 텔레그램 봇 (가족 그룹방 가능) — 나중에 갈아끼울 때
+  telegram : 텔레그램 봇 (가족 그룹방 가능). 연결은 tools/telegram_check.py 로 확인
   console  : 그냥 출력 (테스트용, 기본값)
 
 표준 라이브러리만 사용 — GitHub Actions에서 pip install 불필요.
@@ -17,6 +17,7 @@ KAKAO_TOKEN_URL = "https://kauth.kakao.com/oauth/token"
 KAKAO_SEND_URL = "https://kapi.kakao.com/v2/api/talk/memo/default/send"
 TELEGRAM_API = "https://api.telegram.org/bot{token}/sendMessage"
 ZMT_URL = "https://zoommytrip.kr/"
+BOARD_URL = "https://zimsong.github.io/zoomwatch/"
 
 
 # ---------- 메시지 조립 ----------
@@ -118,12 +119,17 @@ def send_kakao(text):
             pass
 
 
-# ---------- 텔레그램 (교체용) ----------
+# ---------- 텔레그램 ----------
+
+def telegram_post(token, chat_id, text):
+    return _post_form(TELEGRAM_API.format(token=token),
+                      {"chat_id": chat_id, "text": text[:4096], "disable_web_page_preview": "true"})
+
 
 def send_telegram(text):
     token = os.environ["TELEGRAM_BOT_TOKEN"]
     chat_id = os.environ["TELEGRAM_CHAT_ID"]
-    _post_form(TELEGRAM_API.format(token=token), {"chat_id": chat_id, "text": text})
+    telegram_post(token, chat_id, text)
 
 
 # ---------- 디스패처 ----------

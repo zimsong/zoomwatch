@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-zoomwatch 메인 — 수집 → 매칭/델타 → 알림 → 스냅샷 저장.
+왓치(watch) 메인 — 수집 → 매칭/델타 → 알림 → 스냅샷 저장.
 
 실행:
   python3 main.py                # 실제 수집(GitHub Actions 등 인터넷 열린 환경)

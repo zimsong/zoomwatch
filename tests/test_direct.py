@@ -33,6 +33,7 @@ class DirectTest(unittest.TestCase):
         self.assertIn(["2027-01-01", "O", "22:55", 0, "U"], van["seats"])
         self.assertIn(["2027-01-02", "O", "18:15", 0, "U"], van["seats"])   # U는 KE071
         self.assertNotIn(["2027-01-02", "O", "01:10", 0, "B"], van["seats"])
+        self.assertIn(["2027-01-02", "O", "18:15", 0, "E"], van["seats"])   # 일반석도 싣는다
         self.assertEqual(len([c for c in bd["cities"] if c["city"] == "도쿄"][0]["seats"]), 1)
 
     def test_skips_old_missing_thin(self):

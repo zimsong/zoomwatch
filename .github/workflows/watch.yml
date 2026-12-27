@@ -1,4 +1,4 @@
-name: zoomwatch
+name: watch
 
 # 한국시간(KST=UTC+9) 기준 하루 4회 실행.
 # zoommytrip이 00:35경 수집하고 낮에도 갱신하므로, 새벽/오전오픈/오후/저녁에 확인한다.

@@ -19,7 +19,8 @@ from . import board
 
 MAX_AGE_HOURS = 48      # 이보다 오래된 직접 수집 자료는 쓰지 않는다
 MIN_DAYS = 25           # 방향별로 이만큼의 날짜는 있어야 믿는다
-CLASS_TAG = (("P", "B"), ("U", "U"))
+# 등급 글자 → 보드 태그 (B=프레스티지 보너스, U=좌석승급, E=일반석 보너스)
+CLASS_TAG = (("P", "B"), ("U", "U"), ("E", "E"))
 
 
 def load(path):

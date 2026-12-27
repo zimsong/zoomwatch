@@ -19,7 +19,9 @@ TAGS = ("B", "U")
 
 
 def _keys(seats, today):
-    return {(s[0], s[1], (s[4] if len(s) > 4 else "B")) for s in seats if s[0] >= today}
+    # zoommytrip 에는 일반석(E) 자료가 없으므로 프레스티지(B)·승급(U)만 맞대어 본다
+    return {(s[0], s[1], (s[4] if len(s) > 4 else "B")) for s in seats
+            if s[0] >= today and (s[4] if len(s) > 4 else "B") in TAGS}
 
 
 def compare_city(zoom_seats, route, today):

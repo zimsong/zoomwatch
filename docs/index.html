@@ -1,282 +1,385 @@
-<title>마일리지 항공권 관리</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>왓치 (watch) — 대한항공 마일리지 좌석</title>
+<meta name="description" content="왓치(watch): 대한항공 마일리지 보너스 좌석을 달력으로 보는 개인·가족용 보드">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1a222c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d6fd6'/%3E%3Cstop offset='1' stop-color='%237a4ad6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Cpath d='M16 11.5V16l3 2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
-  /* 캘린더 메인. ①가능한 좌석=연간 캘린더(목적지·방향→가능일 표시) ②타겟=특정 날짜 지정 설정페이지. 편도·비즈 전용 */
+  /* 왓치(watch) — 대한항공 마일리지 좌석 보드.
+     ① 가능한 좌석: 도시별 가는편·오는편 연간 달력  ② 타겟 캘린더: 여행(출국·입국일) 지정 */
   :root{
-    --bg:#f3f5f8; --surface:#ffffff; --line:#e2e7ee; --fg:#182029; --muted:#5c6673;
+    --bg:#f3f5f8; --surface:#ffffff; --raise:#f7f9fb; --line:#e2e7ee; --fg:#182029; --muted:#5c6673; --faint:#98a2b0;
     --accent:#1d6fd6; --accent-soft:#e7f0fb; --out:#1d6fd6; --in:#7a4ad6; --in-soft:#efe7fb; --out-soft:#e7f0fb;
-    --ok:#127a4a; --ok-soft:#e2f3ea; --new:#c2410c; --new-soft:#fdeadd; --wknd:#b23b5e; --tgt:#b8860b; --tgt-soft:#faf0d2; --tgtdot:#e11d48; --newflag:#f59e0b; --trip:#16366b; --trip-soft:#dbe6fb; --upg:#0e7490; --upg-soft:#def0f5;
+    --ok:#127a4a; --ok-soft:#e2f3ea; --new:#c2410c; --new-soft:#fdeadd; --wknd:#b23b5e; --tgt:#b8860b; --tgt-soft:#faf0d2;
+    --newflag:#f59e0b; --trip:#16366b; --trip-soft:#dbe6fb; --upg:#0e7490; --upg-soft:#d9eef3;
     --shadow:0 1px 2px rgba(20,30,45,.06),0 2px 8px rgba(20,30,45,.05);
-    --f-body:"Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --shadow-lg:0 12px 40px rgba(15,25,40,.22);
+    --f-body:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","Segoe UI",system-ui,sans-serif;
+    color-scheme:light;
   }
   @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
-    --bg:#11161c; --surface:#1a222c; --line:#2a3542; --fg:#e7edf4; --muted:#93a0b0;
-    --accent:#5ea2ef; --accent-soft:#17293d; --out:#5ea2ef; --in:#a98cf0; --in-soft:#271b3a; --out-soft:#17293d;
-    --ok:#4cc585; --ok-soft:#133026; --new:#f0915e; --new-soft:#39241a; --wknd:#e58aa4; --tgt:#e5b94e; --tgt-soft:#352b12; --tgtdot:#fb7185; --newflag:#fbbf24; --trip:#4a7fd6; --trip-soft:#20314b; --upg:#4cc5d6; --upg-soft:#123038; color-scheme:dark;
+    --bg:#11161c; --surface:#1a222c; --raise:#202a36; --line:#2a3542; --fg:#e7edf4; --muted:#93a0b0; --faint:#66727f;
+    --accent:#5ea2ef; --accent-soft:#17293d; --out:#4a90e6; --in:#9a78ea; --in-soft:#271b3a; --out-soft:#17293d;
+    --ok:#4cc585; --ok-soft:#133026; --new:#f0915e; --new-soft:#39241a; --wknd:#e58aa4; --tgt:#e5b94e; --tgt-soft:#352b12;
+    --newflag:#fbbf24; --trip:#8fb4f2; --trip-soft:#20314b; --upg:#4cc5d6; --upg-soft:#123038;
+    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 40px rgba(0,0,0,.55); color-scheme:dark;
   }}
   :root[data-theme="dark"]{
-    --bg:#11161c; --surface:#1a222c; --line:#2a3542; --fg:#e7edf4; --muted:#93a0b0;
-    --accent:#5ea2ef; --accent-soft:#17293d; --out:#5ea2ef; --in:#a98cf0; --in-soft:#271b3a; --out-soft:#17293d;
-    --ok:#4cc585; --ok-soft:#133026; --new:#f0915e; --new-soft:#39241a; --wknd:#e58aa4; --tgt:#e5b94e; --tgt-soft:#352b12; --tgtdot:#fb7185; --newflag:#fbbf24; --trip:#4a7fd6; --trip-soft:#20314b; --upg:#4cc5d6; --upg-soft:#123038; color-scheme:dark;
+    --bg:#11161c; --surface:#1a222c; --raise:#202a36; --line:#2a3542; --fg:#e7edf4; --muted:#93a0b0; --faint:#66727f;
+    --accent:#5ea2ef; --accent-soft:#17293d; --out:#4a90e6; --in:#9a78ea; --in-soft:#271b3a; --out-soft:#17293d;
+    --ok:#4cc585; --ok-soft:#133026; --new:#f0915e; --new-soft:#39241a; --wknd:#e58aa4; --tgt:#e5b94e; --tgt-soft:#352b12;
+    --newflag:#fbbf24; --trip:#8fb4f2; --trip-soft:#20314b; --upg:#4cc5d6; --upg-soft:#123038;
+    --shadow:0 1px 2px rgba(0,0,0,.3); --shadow-lg:0 12px 40px rgba(0,0,0,.55); color-scheme:dark;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
   html,body{margin:0}
-  body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.45;font-size:14px}
+  body{background:var(--bg);color:var(--fg);font-family:var(--f-body);line-height:1.5;font-size:14px;-webkit-font-smoothing:antialiased}
   body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--surface)}
-  .wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .wrap{max-width:1320px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  button,select,summary,a{-webkit-tap-highlight-color:transparent}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
+  /* 머리 */
   header{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;background:var(--surface);border-bottom:1px solid var(--line)}
-  .head-in{padding-block:11px 0}
-  .sitebar{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;letter-spacing:-.01em;color:var(--fg)}
-  .brandmark{width:18px;height:18px;border-radius:6px;background:linear-gradient(135deg,var(--out),var(--in));flex:none}
-  .mainnav{display:flex;gap:4px;flex-wrap:wrap}
-  .navitem{font:inherit;font-size:13.5px;font-weight:700;padding:6px 12px;border-radius:8px;color:var(--muted);text-decoration:none;cursor:pointer;border:0;background:transparent;white-space:nowrap}
+  .head-in{padding-block:10px 0}
+  .sitebar{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em;color:var(--fg);white-space:nowrap}
+  .brandmark{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--out),var(--in));flex:none;display:grid;place-items:center}
+  .brandmark svg{width:16px;height:16px;display:block}
+  .brand small{font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:.02em}
+  .mainnav{display:flex;gap:4px;min-width:0}
+  .navitem{font:inherit;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;color:var(--muted);text-decoration:none;white-space:nowrap}
   .navitem.active{background:var(--accent-soft);color:var(--accent)}
-  .subbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px}
-  .upd{font-size:11.5px;color:var(--muted);font-weight:600}.upd b{color:var(--ok)} .upd .src{color:var(--muted)} .upd .src a{color:var(--accent);text-decoration:none}
-  .tabs{display:flex;gap:4px}
-  .tab{font:inherit;font-size:13.5px;font-weight:700;padding:9px 14px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer}
+  .upd{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap;text-align:right}
+  .upd b{color:var(--ok);font-variant-numeric:tabular-nums}
+  .tabs{display:flex;gap:2px;margin-top:6px}
+  .tab{font:inherit;font-size:14px;font-weight:700;padding:9px 14px 10px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
   .tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab .n{font-size:11px;font-weight:800;background:var(--line);color:var(--muted);border-radius:20px;padding:1px 7px;margin-left:4px}
+  .tab[aria-selected="true"] .n{background:var(--accent-soft);color:var(--accent)}
+  @media(max-width:520px){ .mainnav{display:none} .tab{flex:1;padding-inline:6px} }
 
-  main{padding-block:14px}
-  .frow{display:flex;flex-direction:column;gap:6px;min-width:0}
-  .flabel{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
-  .controls{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:14px}
-  select,input[type=date]{font:inherit;font-size:13.5px;padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:100%}
-  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--surface);width:max-content;max-width:100%}
-  .seg button{font:inherit;font-size:13px;font-weight:600;padding:7px 13px;border:0;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
-  .seg button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent)}
+  main{padding-block:14px 8px}
+  h2.sec{font-size:13px;font-weight:800;margin:0 0 8px;display:flex;align-items:center;gap:8px;color:var(--fg)}
+  h2.sec .more{margin-left:auto;font:inherit;font-size:12px;font-weight:700;color:var(--accent);background:transparent;border:0;cursor:pointer;padding:2px 0}
+  .flabel{font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+  select{font:inherit;font-size:14px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);max-width:100%;min-height:38px}
 
-  /* 연간 캘린더 */
-  .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-bottom:14px}
-  .legend span{display:inline-flex;align-items:center;gap:5px}
-  .lg{width:12px;height:12px;border-radius:4px;display:inline-block}
-  .lg.seat{background:var(--ok)} .lg.out{background:var(--out)} .lg.in{background:var(--in)} .lg.tgt{background:var(--trip)} .lg.new{background:var(--newflag)} .lg.beyond{background:var(--line)} .lg.holiday{background:var(--wknd)} .lg.upg{background:var(--upg-soft);box-shadow:inset 0 0 0 2px var(--upg)}
-  .openinfo{font-size:12px;color:var(--muted);margin:2px 0 12px;line-height:1.5}.openinfo b{color:var(--fg)}
+  /* 내 여행 요약(가능한 좌석 탭 맨 위) */
+  .tripstrip{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:16px}
+  .tsum{display:flex;flex-direction:column;gap:7px;text-align:left;font:inherit;color:var(--fg);background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow);cursor:pointer;min-width:0}
+  .tsum:hover{border-color:var(--accent)}
+  .tsum.hit{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok),var(--shadow)}
+  .tsum .th{display:flex;align-items:baseline;gap:8px}
+  .tsum .tc{font-weight:800;font-size:14.5px}
+  .tsum .dd{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+  .tsum .tl{display:flex;align-items:center;gap:7px;font-size:13px;font-variant-numeric:tabular-nums;min-width:0}
+  .tsum .tl .d{font-weight:700;white-space:nowrap}
+  .tsum .tl .pill{margin-left:auto}
+  .ico{width:15px;height:15px;flex:none}
+  @media(max-width:560px){
+    .tripstrip{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:-16px;padding-inline:16px;scrollbar-width:none;padding-bottom:2px}
+    .tripstrip::-webkit-scrollbar{display:none}
+    .tsum{flex:0 0 78%;scroll-snap-align:start}
+  }
 
-  /* 분할 화면: 가는편(위) / 오는편(아래) */
-  .split{display:flex;flex-direction:column;gap:12px}
-  .half{border:1px solid var(--line);border-radius:14px;background:var(--surface);box-shadow:var(--shadow);padding:14px;min-width:0}
-  .half.out{border-top:3px solid var(--out)}
-  .half.in{border-top:3px solid var(--in)}
-  .halfhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-  .dirtag{font-size:14.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px}
-  .dirtag.out{color:var(--out)} .dirtag.in{color:var(--in)}
-  .halfcnt{font-size:12px;font-weight:700;color:var(--muted)}.halfcnt b{color:var(--ok)}.halfcnt .upgc,.halfcnt .upgc b{color:var(--upg)}
-  .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+  /* 알약 */
+  .pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:20px;white-space:nowrap;display:inline-block}
+  .pill.yes{background:var(--ok-soft);color:var(--ok)}
+  .pill.upgp{background:var(--upg-soft);color:var(--upg)}
+  .pill.ecop{background:var(--line);color:var(--fg)}
+  .pill.no{background:var(--line);color:var(--muted)}
+  .pill.wait{background:transparent;color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+  .pill.both{background:var(--ok);color:#fff}
+
+  /* 도구줄: 지역 선택 + 도시 바로가기 */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;margin-bottom:10px}
+  .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1 1 320px;padding-block:1px}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{font:inherit;font-size:13px;font-weight:700;padding:7px 13px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;flex:none}
+  .chips button[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .toolbar .right{display:flex;gap:8px;align-items:center;flex:0 1 auto;min-width:0}
+  .ghostbtn{font:inherit;font-size:13px;font-weight:700;padding:8px 13px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer;white-space:nowrap;min-height:38px}
+  @media(max-width:560px){ .chips{margin-inline:-16px;padding-inline:16px;flex-basis:100%} .toolbar .right{flex:1 1 100%} .toolbar .right select{flex:1;min-width:0} }
+
+  /* 좌석 유형 켜고 끄기 */
+  .typesel{display:inline-flex;align-items:center;gap:4px;flex:none}
+  .typesel .flabel{margin-right:3px}
+  .typesel button{font:inherit;font-size:13px;font-weight:800;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--faint);cursor:pointer}
+  .typesel button[aria-pressed="true"].tp{background:var(--out);border-color:var(--out);color:#fff}
+  .typesel button[aria-pressed="true"].tu{background:var(--upg-soft);border-color:var(--upg);color:var(--upg)}
+  .typesel button[aria-pressed="true"].te{background:var(--line);border-color:var(--muted);color:var(--fg)}
+  .lt{width:22px;height:22px;border-radius:6px;display:inline-grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+  .lt.tp{background:var(--out);color:#fff} .lt.tu{background:var(--upg-soft);color:var(--upg)} .lt.te{background:var(--line);color:var(--fg)}
+  /* 범례 */
+  .legend{display:flex;flex-wrap:wrap;gap:7px 14px;font-size:12px;color:var(--muted);margin:0 0 6px;align-items:center}
+  .legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .legend .mc{width:24px;min-height:28px;font-size:10px;cursor:default;flex:none}
+  .legend b{color:var(--fg)}
+  .legend .pmk{position:static;transform:none;width:14px;height:14px;filter:none}
+  .openinfo{font-size:12px;color:var(--muted);margin:0;line-height:1.55}.openinfo b{color:var(--fg)}
+  .lgbox{margin:0 0 14px}
+  .lgbox>summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--muted);padding:4px 0;width:max-content}
+  .lgbox[open]>summary{margin-bottom:6px}
+
+  /* 달력 */
+  .year{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:18px 22px}
   .mini{min-width:0}
-  .mini .mt{font-size:12.5px;font-weight:800;margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline}
-  .mini .mt .cnt{font-size:11px;font-weight:700;color:var(--ok)}
+  .mini .mt{font-size:13px;font-weight:800;margin-bottom:6px;display:flex;justify-content:space-between;align-items:baseline;font-variant-numeric:tabular-nums}
+  .mini .mt .cnt{font-size:11px;font-weight:800;color:var(--ok);background:var(--ok-soft);padding:0 7px;border-radius:20px}
+  .mini.empty .mt{color:var(--muted)}
   .mg{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
-  .dh{font-size:9px;font-weight:700;color:var(--muted);text-align:center;padding-bottom:1px}
+  .dh{font-size:9.5px;font-weight:700;color:var(--faint);text-align:center;padding-bottom:2px}
   .dh.sun{color:var(--wknd)}
-  .mc{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-size:10.5px;border-radius:5px;position:relative;color:var(--fg);font-variant-numeric:tabular-nums}
+  .mc{min-height:32px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;line-height:1.15;border-radius:6px;position:relative;color:var(--fg);font-variant-numeric:tabular-nums;font-style:normal;user-select:none;-webkit-user-select:none}
+  /* 좌석 유형 글자(E·U·P). 브라우저의 최소 글자 크기에 걸리지 않게 10px로 쓰고 줄여서 보여 준다 */
+  .ty{display:flex;gap:2px;font-size:10px;line-height:1;height:9px;font-weight:800;transform:scale(.82);transform-origin:center top;white-space:nowrap}
+  .ty i{font-style:normal}
+  .ty .e{color:var(--muted)} .ty .u{color:var(--upg)} .ty .p{color:var(--out)}
+  .mc.p .ty i{color:#fff;opacity:.7} .mc.p .ty .p{opacity:1}
   .mc.blank{visibility:hidden}
   .mc.day{cursor:pointer}
-  .mc.past{opacity:.28;cursor:default}
-  .mc.beyond{opacity:.45;color:var(--muted)}
-  .mc.beyond.band,.mc.beyond.tripend{opacity:1}
-  .mc.sun{color:var(--wknd)}
-  .mc.holiday{color:var(--wknd);font-weight:700}
-  .mc.holiday::after{content:"";position:absolute;top:1px;left:1px;width:4px;height:4px;border-radius:50%;background:var(--wknd)}
-  .mc.band{background:var(--trip-soft);font-weight:700}
-  .mc.seat{background:var(--ok);color:#fff;font-weight:800}
-  .mc.seat.out{background:var(--out)} .mc.seat.in{background:var(--in)}
-  .mc.upg{background:var(--upg-soft);color:var(--upg);font-weight:800;box-shadow:inset 0 0 0 1.5px var(--upg)}
-  .mc.day.tripend{background:var(--trip-soft);font-weight:800;border-radius:7px;z-index:2}
-  .mc.tripend.tstart{color:var(--out);box-shadow:inset 0 0 0 1.5px var(--out)}
-  .mc.tripend.tret{color:var(--in);box-shadow:inset 0 0 0 1.5px var(--in)}
-  .mc.tripend .pmk{position:absolute;bottom:-7px;left:50%;transform:translateX(-50%);width:14px;height:14px;filter:drop-shadow(0 0 1.5px var(--surface)) drop-shadow(0 0 1px var(--surface))}
-  .mc.new::before{content:"";position:absolute;top:0;right:0;width:0;height:0;border-top:8px solid var(--newflag);border-left:8px solid transparent}
-  .mc.upg::after,.mc.seat.bizupg::after{content:"U";position:absolute;right:1.5px;bottom:0;font-size:7.5px;line-height:1.1;font-weight:900;letter-spacing:0}
-  .mc.upg::after{color:var(--upg)} .mc.seat.bizupg::after{color:#fff}
-  .mc.draft{outline:2px solid var(--accent);outline-offset:-2px;font-weight:800;border-radius:7px}
-  .hint{font-size:12px;color:var(--muted);margin:14px 0 4px}
+  .mc.sun,.mc.holiday{color:var(--wknd)}
+  .mc.holiday{font-weight:700}
+  .mc.holiday::after{content:"";position:absolute;top:2px;left:2px;width:4px;height:4px;border-radius:50%;background:var(--wknd);box-shadow:0 0 0 1px var(--surface)}
+  /* 칸 바탕: 진한 색 = P가 있는 날, 옅은 청록 = U까지만, 바탕 없음 = E만. 글자(E·U·P)가 있는 유형을 그대로 적는다 */
+  .mc.p{color:#fff;font-weight:800}
+  .mc.p.out{background:var(--out)} .mc.p.in{background:var(--in)}
+  .mc.u{background:var(--upg-soft);color:var(--upg);font-weight:700}
+  /* 내 여행: 기간은 밑줄 띠, 좌석 없는 날은 옅은 바탕. 가는 날·오는 날은 테두리 + 비행기 */
+  .mc.trip{box-shadow:inset 0 -2px 0 var(--trip)}
+  .mc.trip:not(.p):not(.u){background:var(--trip-soft);font-weight:700}
+  .mc.e:not(.trip) .dn{font-weight:600}
+  .mc.tripend{outline:2px solid var(--fg);outline-offset:1px;z-index:2;font-weight:800}
+  .mc.tripend .pmk{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:15px;height:15px;filter:drop-shadow(0 0 1.5px var(--surface)) drop-shadow(0 0 1px var(--surface))}
+  .mc.new::before{content:"";position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;background:var(--newflag);box-shadow:0 0 0 1.5px var(--surface);z-index:3}
+  .mc.today:not(.tripend){outline:1.5px dashed var(--muted);outline-offset:0}
+  .mc.draft{outline:2.5px solid var(--accent);outline-offset:1px;z-index:3;font-weight:800}
+  .mc.past{opacity:.3;cursor:default}
+  .mc.beyond:not(.trip):not(.tripend){color:var(--faint);opacity:.6}
+  @media(hover:hover){ .mc.day:not(.past):hover{filter:brightness(.92);box-shadow:inset 0 0 0 1.5px var(--fg)} }
+  @media(max-width:520px){ .year{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 14px} .mc{font-size:11px;min-height:30px} .ty{gap:1px;transform:scale(.76)} }
 
-  /* 전 도시 개요 */
-  .chips{display:flex;flex-wrap:wrap;gap:6px}
-  .chips button{font:inherit;font-size:13px;font-weight:600;padding:6px 13px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--muted);cursor:pointer}
-  .chips button[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-  .contgroup{margin-bottom:10px}
-  /* 대륙 랜드마크 배너 */
-  .cbanner{position:relative;height:132px;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(20,30,45,.16);margin:28px 0 18px}
+  /* 도시 묶음 */
+  .grouphd{display:flex;align-items:baseline;gap:8px;margin:18px 0 10px;font-size:15px;font-weight:800}
+  .grouphd small{font-size:12px;font-weight:600;color:var(--muted)}
+  .cbanner{position:relative;height:120px;border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(20,30,45,.16);margin:26px 0 12px}
   .cbanner svg{position:absolute;inset:0;width:100%;height:100%;display:block}
   .cboverlay{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px 18px;background:linear-gradient(0deg,rgba(0,0,0,.30),rgba(0,0,0,0) 58%)}
   .cbtitle{color:#fff;font-weight:800;font-size:23px;letter-spacing:-.01em;line-height:1;text-shadow:0 2px 12px rgba(0,0,0,.4)}
   .cbsub{color:rgba(255,255,255,.82);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;margin-top:5px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
   .cbcount{background:rgba(255,255,255,.18);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:12px;font-weight:800;padding:4px 13px;border-radius:20px;border:1px solid rgba(255,255,255,.35);white-space:nowrap}
-  @media(max-width:480px){.cbanner{height:108px}.cbtitle{font-size:19px}}
-  .citysec{margin-bottom:14px}
-  .staleban{background:var(--new-soft);color:var(--new);border:1px solid var(--new);border-radius:10px;padding:9px 12px;margin:12px 0;font-size:13px;font-weight:600}
-  .srctag{font-size:11px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 8px;border-radius:20px;margin-left:8px;white-space:nowrap}
-  .cmpbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:12px 0;font-size:13px;line-height:1.55}
-  .cmpbox summary{cursor:pointer;font-weight:600}
+  @media(max-width:480px){.cbanner{height:96px}.cbtitle{font-size:19px}}
+
+  .citysec{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:8px;scroll-margin-top:calc(104px + env(safe-area-inset-top,0px));min-width:0}
+  .citysec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:12px 14px;min-height:48px}
+  .citysec>summary::-webkit-details-marker{display:none}
+  .citysec>summary .chev{width:18px;height:18px;flex:none;color:var(--faint);transition:transform .15s}
+  .citysec[open]>summary .chev{transform:rotate(90deg)}
+  .citysec>summary .cn{font-size:15.5px;font-weight:800}
+  .citysec>summary .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .citysec>summary .sum{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .cstat{font-size:12px;font-weight:700;padding:2px 9px;border-radius:20px;white-space:nowrap;display:inline-flex;gap:5px;align-items:center;font-variant-numeric:tabular-nums}
+  .cstat.out{background:var(--out-soft);color:var(--out)} .cstat.in{background:var(--in-soft);color:var(--in)}
+  .cstat.zero{background:transparent;color:var(--faint);box-shadow:inset 0 0 0 1px var(--line)}
+  .cstat .ico{width:13px;height:13px}
+  .cstat i{font-style:normal;font-weight:600;opacity:.75}
+  .citybody{padding:2px 14px 14px;display:flex;flex-direction:column;gap:14px}
+  .half{min-width:0}
+  .half+.half{border-top:1px solid var(--line);padding-top:14px}
+  .halfhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .dirtag{font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:7px}
+  .dirtag.out{color:var(--out)} .dirtag.in{color:var(--in)}
+  .dirtag .ico{width:17px;height:17px}
+  .halfcnt{font-size:12px;font-weight:700;color:var(--muted)}.halfcnt b{color:var(--ok)}.halfcnt .upgc,.halfcnt .upgc b{color:var(--upg)}.halfcnt .ecoc,.halfcnt .ecoc b{color:var(--muted)}
+  .srctag,.staletag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+  .srctag{color:var(--ok);background:var(--ok-soft)}
+  .staletag{color:var(--new);background:var(--new-soft)}
+  .triptag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap;color:var(--trip);background:var(--trip-soft)}
+
+  .staleban{background:var(--new-soft);color:var(--new);border:1px solid var(--new);border-radius:12px;padding:10px 13px;margin:0 0 14px;font-size:13px;font-weight:600}
+  .cmpbox{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 13px;margin:0 0 14px;font-size:13px;line-height:1.55}
+  .cmpbox summary{cursor:pointer;font-weight:700}
   .cmpbox summary b{color:var(--ok)}
   .cmpbox summary b.low{color:var(--new)}
   .cmpbox .cmpsub{color:var(--muted);font-weight:400}
   .cmpbox .cmprow{margin-top:8px}
   .cmpbox .cmprow .lbl{font-weight:700;margin-right:6px}
   .cmpbox .cmpchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-  .cmpbox .cmpchip{font-size:11.5px;padding:1px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+  .cmpbox .cmpchip{font-size:11.5px;padding:1px 7px;border-radius:20px;background:var(--bg);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
   .cmpbox .cmpchip.u{color:var(--upg)}
   .cmpbox .cmpnote{color:var(--muted);font-size:11.5px;margin-top:8px}
-  .staletag{font-size:11px;font-weight:700;color:var(--new);background:var(--new-soft);padding:2px 8px;border-radius:20px;margin-left:8px;white-space:nowrap}
-  .cityname{font-size:15.5px;font-weight:800;margin:0 0 9px;padding-left:9px;border-left:3px solid var(--accent);line-height:1.2}
-  .nocal{font-size:12px;color:var(--muted);padding:6px 2px}
+  .hint{font-size:12px;color:var(--muted);margin:14px 0 4px}
+  .emptyt{color:var(--muted);font-size:13px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px;background:var(--surface)}
+  .foot{color:var(--muted);font-size:11.5px;padding:22px 0 calc(30px + env(safe-area-inset-bottom,0px));line-height:1.7}
+  .loading{padding:48px 16px;text-align:center;color:var(--muted)}
 
-  /* 타겟 설정 */
-  .addcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px;margin-bottom:20px}
-  .addcard h2{font-size:14px;font-weight:800;margin:0 0 12px}
-  .addrow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
-  .addbtn{font:inherit;font-size:14px;font-weight:800;padding:9px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+  /* 타겟(여행) 탭 */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-bottom:14px;min-width:0}
+  .tripbanner{background:var(--new-soft);color:var(--new);border:1px solid var(--new);border-radius:12px;padding:10px 13px;font-size:12.5px;font-weight:600;margin-bottom:14px}
+  .drafthd{font-size:13.5px;font-weight:800;margin-bottom:4px}
+  .draftsub{font-size:12px;color:var(--muted);margin-bottom:11px}
+  .draftrow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+  .draftrow .citypick{display:flex;flex-direction:column;gap:3px;flex:0 1 190px;min-width:140px}
+  .draftrow .citypick select{width:100%;font-weight:700}
+  .draftslot{flex:1 1 150px;min-width:140px;background:var(--raise);border:1.5px dashed var(--line);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:1px;justify-content:center}
+  .draftslot.out{border-left:3px solid var(--out)} .draftslot.in{border-left:3px solid var(--in)}
+  .draftslot.active{border-style:solid}
+  .draftslot.next{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .draftslot .dl{font-size:11px;font-weight:700;color:var(--muted);display:inline-flex;align-items:center;gap:5px}
+  .draftslot .dl .ico{width:13px;height:13px}
+  .draftslot .dv{font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums}
+  .draftslot .dv.empty{color:var(--faint);font-weight:600}
+  .addbtn{font:inherit;font-size:14px;font-weight:800;padding:9px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;min-height:40px;white-space:nowrap}
   .addbtn:disabled{opacity:.4;cursor:default}
   .addmsg{font-size:12px;color:var(--ok);margin-top:8px;min-height:16px;font-weight:600}
-  .targets h2{font-size:14px;font-weight:800;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+  .linkbtn{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
   .tgtcount{background:var(--tgt-soft);color:var(--tgt);font-size:12px;font-weight:800;padding:1px 10px;border-radius:20px}
   .tcard{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px;box-shadow:var(--shadow)}
   .tcard .tinfo{min-width:0;flex:1}
-  .tcard .tdate{font-weight:800;font-variant-numeric:tabular-nums}
-  .tcard .tdate .dw{color:var(--muted);font-weight:600;font-size:12.5px;margin-left:3px}
-  .tcard .tmeta{font-size:12px;color:var(--muted)}
-  .pill{font-size:11px;font-weight:800;padding:3px 10px;border-radius:20px;white-space:nowrap}
-  .pill.yes{background:var(--ok-soft);color:var(--ok)} .pill.no{background:var(--line);color:var(--muted)}
-  .del{font:inherit;border:0;background:transparent;color:var(--muted);font-size:20px;cursor:pointer;padding:0 4px;line-height:1}
-  .emptyt{color:var(--muted);font-size:13px;padding:16px;text-align:center;border:1px dashed var(--line);border-radius:12px}
-  .foot{color:var(--muted);font-size:11.5px;padding:22px 0 30px;line-height:1.65}
-  .loading{padding:48px 16px;text-align:center;color:var(--muted)}
-
-  /* 여행(출국+입국) 편집 */
-  .tripbanner{background:var(--new-soft);color:var(--new);border:1px solid var(--new);border-radius:10px;padding:9px 12px;font-size:12.5px;font-weight:600;margin-bottom:14px}
-  .draftcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:14px;margin-bottom:16px}
-  .drafthd{font-size:13px;font-weight:800;margin-bottom:10px}
-  .draftrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-  .draftslot{flex:1;min-width:150px;text-align:left;font:inherit;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:9px 12px;cursor:default;display:flex;flex-direction:column;gap:2px}
-  .draftslot.out{border-left:3px solid var(--out)} .draftslot.in{border-left:3px solid var(--in)}
-  .draftslot.active{border-style:solid;border-color:var(--accent)}
-  .draftslot.next{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
-  .draftslot .dl{font-size:11px;font-weight:700;color:var(--muted)}
-  .draftslot .dv{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
-  .draftslot .dv.empty{color:var(--muted);font-weight:600}
-  .ghostbtn{font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--muted);cursor:pointer}
-  .linkbtn{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center}
-  .legs{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:4px}
-  .leg{font-size:12.5px;display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums}
-  .leg .lgdir{font-weight:800}
-  .pill.both{background:var(--ok);color:#fff}
-  .pill.upgp{background:var(--upg-soft);color:var(--upg)}
+  .tcard .tdate{font-weight:800;font-size:14.5px}
+  .tcard .tdate .dd{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:6px}
+  .legs{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:5px}
+  .leg{font-size:13px;display:inline-flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:700}
+  .del{font:inherit;border:0;background:transparent;color:var(--faint);font-size:22px;cursor:pointer;line-height:1;width:36px;height:36px;border-radius:8px;flex:none}
+  .del:hover{background:var(--line);color:var(--fg)}
   .tcard.donetrip{opacity:.5}
-  .pasttoggle{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;width:100%;text-align:left;margin-top:2px}
+  .pasttoggle{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;width:100%;text-align:left;margin-top:2px}
   .pastwrap{margin-top:8px}
   .savebox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-  .savehd{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+  .savehd{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.55}
   #saveJson{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;resize:vertical}
   .saverow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
   .savetitle{font-size:14px;font-weight:800;margin-bottom:6px}
-  .savesub{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:20px;margin-left:6px}
+  .savesub{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:20px;margin-left:6px;white-space:nowrap}
+
+  /* 날짜 상세(누르면 뜨는 창) */
+  .sheetbg{position:fixed;inset:0;z-index:60;background:rgba(10,16,24,.45);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--surface);color:var(--fg);width:100%;max-width:440px;border-radius:18px 18px 0 0;box-shadow:var(--shadow-lg);padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+  @media(min-width:600px){ .sheetbg{align-items:center} .sheet{border-radius:18px;padding-bottom:18px} }
+  .sheet .sh{display:flex;align-items:flex-start;gap:10px}
+  .sheet .sdate{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .sheet .sroute{font-size:13px;color:var(--muted);font-weight:600;margin-top:1px}
+  .sheet .x{margin-left:auto;font:inherit;border:0;background:var(--line);color:var(--fg);width:34px;height:34px;border-radius:50%;font-size:18px;cursor:pointer;line-height:1;flex:none}
+  .sheet .rows{margin:13px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .sheet .row{display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:13.5px}
+  .sheet .row+.row{border-top:1px solid var(--line)}
+  .sheet .row .k{font-weight:700}
+  .sheet .row .t{color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+  .sheet .row .pill{margin-left:auto}
+  .sheet .notes{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .sheet .note{font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:20px;background:var(--line);color:var(--muted)}
+  .sheet .note.new{background:var(--tgt-soft);color:var(--tgt)} .sheet .note.hol{background:transparent;color:var(--wknd);box-shadow:inset 0 0 0 1px var(--wknd)} .sheet .note.trip{background:var(--trip-soft);color:var(--trip)}
+  .sheet .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .sheet .act{font:inherit;font-size:14px;font-weight:800;padding:11px 10px;border-radius:11px;border:0;cursor:pointer;color:#fff;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px}
+  .sheet .act.out{background:var(--out)} .sheet .act.in{background:var(--in)}
+  .sheet .act .ico{width:16px;height:16px}
+  .sheet .ext{display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
 </style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21,16v-2l-8-5V3.5C13,2.67 12.33,2 11.5,2S10,2.67 10,3.5V9l-8,5v2l8-2.5V19l-2,1.5V22l3.5-1 3.5,1v-1.5L13,19v-5.5L21,16z"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/></symbol>
+</svg>
 
 <header>
   <div class="wrap head-in">
     <div class="sitebar">
-      <span class="brandmark"></span>
+      <span class="brand"><span class="brandmark"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="#fff" stroke-width="1.7"/><path d="M8 5v3l2 1.3" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>왓치 <small>watch</small></span>
       <nav class="mainnav" id="mainnav"></nav>
-    </div>
-    <div class="subbar">
-      <div class="tabs" role="tablist">
-        <button class="tab" id="tab-seats" role="tab" aria-selected="true">🛫 가능한 좌석</button>
-        <button class="tab" id="tab-target" role="tab" aria-selected="false">🎯 타겟 캘린더</button>
-      </div>
       <span class="upd" id="upd"></span>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" id="tab-seats" role="tab" aria-selected="true">가능한 좌석</button>
+      <button class="tab" id="tab-target" role="tab" aria-selected="false">타겟 캘린더<span class="n" id="tabTripN" hidden></span></button>
     </div>
   </div>
 </header>
 
 <main class="wrap">
   <div class="staleban" id="staleBan" role="status" hidden></div>
-  <details class="cmpbox" id="cmpBox" hidden></details>
   <div class="loading" id="loading">데이터 불러오는 중…</div>
 
-  <!-- ① 가능한 좌석 = 메인 연간 캘린더 -->
+  <!-- ① 가능한 좌석 = 도시별 연간 달력 -->
   <section id="panel-seats" hidden>
-    <div class="controls">
-      <div class="frow"><span class="flabel">지역 선택</span>
-        <div class="chips" id="contFilter">
-          <button data-v="all" aria-pressed="true">전체</button>
-          <button data-v="북미" aria-pressed="false">북미</button>
-          <button data-v="일본" aria-pressed="false">일본</button>
-          <button data-v="아시아" aria-pressed="false">아시아</button>
-          <button data-v="유럽" aria-pressed="false">유럽</button>
-          <button data-v="오세아니아" aria-pressed="false">오세아니아</button>
-        </div>
+    <div id="tripStripWrap" hidden>
+      <h2 class="sec">내 여행 날짜의 좌석 <button class="more" id="goTarget">여행 추가·수정 ›</button></h2>
+      <div class="tripstrip" id="tripStrip"></div>
+    </div>
+    <details class="cmpbox" id="cmpBox" hidden></details>
+
+    <div class="toolbar">
+      <div class="chips" id="contFilter" role="group" aria-label="지역 선택">
+        <button data-v="all" aria-pressed="true">전체</button>
+        <button data-v="mine" aria-pressed="false">내 도시</button>
+        <button data-v="북미" aria-pressed="false">북미</button>
+        <button data-v="일본" aria-pressed="false">일본</button>
+        <button data-v="아시아" aria-pressed="false">아시아</button>
+        <button data-v="유럽" aria-pressed="false">유럽</button>
+        <button data-v="오세아니아" aria-pressed="false">오세아니아</button>
+      </div>
+      <div class="right">
+        <div class="typesel" role="group" aria-label="표시할 좌석 유형"></div>
+        <select id="jump" aria-label="도시 바로가기"></select>
+        <button class="ghostbtn" id="expandAll" aria-pressed="false">모두 펼치기</button>
       </div>
     </div>
-    <div class="legend">
-      <span><i class="lg out"></i>가는편 좌석</span>
-      <span><i class="lg in"></i>오는편 좌석</span>
-      <span><i class="lg tgt"></i>내 여행 날짜</span>
-      <span><i class="lg new"></i>새로 뜬 좌석</span>
-      <span><i class="lg beyond"></i>아직 오픈 전</span>
-      <span><i class="lg holiday"></i>공휴일</span>
-      <span>🛫 가는 날 · 🛬 오는 날</span>
-      <span><i class="lg upg"></i>업그레이드(U)</span>
-    </div>
-    <p class="openinfo"></p>
+    <details class="lgbox"><summary>색·기호 안내</summary><div class="legend"></div><p class="openinfo"></p></details>
     <div id="overview"></div>
-    <p class="hint">도시별로 가는편·오는편 캘린더가 1년치 전체로 표시됩니다. 좌석이 있는 날만 색으로 칠해져요. 날짜를 누르면 그 방향의 <b>타겟</b>으로 등록됩니다.</p>
+    <p class="hint">도시 이름을 누르면 가는편·오는편 달력이 펼쳐집니다. 날짜를 누르면 그날의 좌석 내용이 뜨고, 거기서 가는 날·오는 날로 지정할 수 있어요.</p>
   </section>
 
   <!-- ② 타겟(여행) = 출국일+입국일을 묶어 하나의 여행으로 -->
   <section id="panel-target" hidden>
     <div class="tripbanner" id="tripBanner" hidden></div>
-    <div class="controls">
-      <div class="frow"><span class="flabel">목적지</span><select id="tCity"></select></div>
-    </div>
 
-    <div class="draftcard">
-      <div class="drafthd">새 여행 만들기 — 달력에서 날짜를 누르면 <b>첫 클릭=출국일, 둘째 클릭=입국일</b> 순으로 채워집니다</div>
+    <div class="card">
+      <div class="drafthd">새 여행 만들기</div>
+      <div class="draftsub">아래 달력에서 날짜를 누르면 <b>첫 번째가 출국일, 두 번째가 입국일</b>로 채워집니다. 같은 날짜를 다시 누르면 빠져요.</div>
       <div class="draftrow">
-        <div class="draftslot out" id="slotOut"><span class="dl">🛫 출국일 (가는편 ICN→)</span><span class="dv empty" id="draftOut">달력에서 선택</span></div>
-        <div class="draftslot in" id="slotIn"><span class="dl">🛬 입국일 (오는편 →ICN)</span><span class="dv empty" id="draftIn">달력에서 선택</span></div>
+        <label class="citypick"><span class="flabel">목적지</span><select id="tCity"></select></label>
+        <div class="draftslot out" id="slotOut"><span class="dl"><svg class="ico" style="color:var(--out);transform:rotate(45deg)"><use href="#i-plane"/></svg>출국일 · 가는편</span><span class="dv empty" id="draftOut">달력에서 선택</span></div>
+        <div class="draftslot in" id="slotIn"><span class="dl"><svg class="ico" style="color:var(--in);transform:rotate(135deg)"><use href="#i-plane"/></svg>입국일 · 오는편</span><span class="dv empty" id="draftIn">달력에서 선택</span></div>
         <button class="addbtn" id="tripAdd" disabled>여행 추가</button>
         <button class="ghostbtn" id="draftClear">초기화</button>
       </div>
       <div class="addmsg" id="tripMsg"></div>
     </div>
 
-    <div class="legend">
-      <span><i class="lg out"></i>가는편 좌석</span>
-      <span><i class="lg in"></i>오는편 좌석</span>
-      <span><i class="lg tgt"></i>내 여행 날짜</span>
-      <span><i class="lg new"></i>새로 뜬 좌석</span>
-      <span><i class="lg beyond"></i>아직 오픈 전</span>
-      <span><i class="lg holiday"></i>공휴일</span>
-      <span>🛫 가는 날 · 🛬 오는 날</span>
-      <span><i class="lg upg"></i>업그레이드(U)</span>
-    </div>
-    <p class="openinfo"></p>
-    <div class="split">
-      <div class="half out">
-        <div class="halfhead">
-          <span class="dirtag out">🛫 가는편 ICN→<b id="tCityOut"></b></span>
-          <span class="halfcnt" id="tCntOut"></span>
+    <div class="toolbar" style="margin-bottom:4px"><div class="typesel" role="group" aria-label="표시할 좌석 유형"></div></div>
+    <details class="lgbox"><summary>색·기호 안내</summary><div class="legend"></div><p class="openinfo"></p></details>
+    <div class="card">
+      <div class="citybody" style="padding:0">
+        <div class="half out">
+          <div class="halfhead">
+            <span class="dirtag out"><svg class="ico" style="transform:rotate(45deg)"><use href="#i-plane"/></svg>가는편 ICN → <b id="tCityOut"></b></span>
+            <span class="halfcnt" id="tCntOut"></span>
+          </div>
+          <div class="year" id="yearTOut"></div>
         </div>
-        <div class="year" id="yearTOut"></div>
-      </div>
-      <div class="half in">
-        <div class="halfhead">
-          <span class="dirtag in">🛬 오는편 <b id="tCityIn"></b>→ICN</span>
-          <span class="halfcnt" id="tCntIn"></span>
+        <div class="half in">
+          <div class="halfhead">
+            <span class="dirtag in"><svg class="ico" style="transform:rotate(135deg)"><use href="#i-plane"/></svg>오는편 <b id="tCityIn"></b> → ICN</span>
+            <span class="halfcnt" id="tCntIn"></span>
+          </div>
+          <div class="year" id="yearTIn"></div>
         </div>
-        <div class="year" id="yearTIn"></div>
       </div>
     </div>
 
     <div class="targets">
-      <h2>내 여행 <span class="tgtcount" id="tgtCount">0</span></h2>
+      <h2 class="sec">내 여행 <span class="tgtcount" id="tgtCount">0</span></h2>
       <div id="tgtList"></div>
       <div class="savebox" id="saveBox" hidden>
-        <div class="savetitle">💾 GitHub에 저장 <span class="savesub">모든 기기 동기화 · 알림 연결용</span></div>
+        <div class="savetitle">GitHub에 저장 <span class="savesub">모든 기기 동기화 · 알림 연결용</span></div>
         <div class="savehd">여행을 추가/수정하면 이 기기에만 임시 저장됩니다. 아래 순서로 반영하면 모든 기기에서 똑같이 보입니다: ① 코드 복사 → ② GitHub 편집 열기 → ③ 전체 지우고 붙여넣기 → ④ 커밋.</div>
         <div class="saverow">
           <button class="addbtn" id="copyJson">① 저장용 코드 복사</button>
@@ -291,12 +394,15 @@
   </section>
 
   <p class="foot" id="foot" hidden>
+    <b>왓치(watch)</b> · 개인/가족용 대한항공 마일리지 좌석 보드 · 매일 자동 갱신.<br>
     편도 프레스티지(비즈) 1인 공제 <b>62,500마일</b>(평수기)·성수기 92,500·세금 별도.<br>
-    <b style="color:var(--upg)">U</b> = 업그레이드 보너스(유상 항공권을 마일로 상위 클래스 승급). 좌석 가용 여부만 표시 — 승급 조건·공제 마일은 대한항공 홈페이지에서 확인.<br>
-    개인/가족용 · 매일 자동 갱신.<br>
+    <b>P</b> = 프레스티지 보너스 · <b style="color:var(--upg)">U</b> = 좌석승급(유상 항공권을 마일로 상위 클래스 승급) · <b>E</b> = 일반석 보너스(대한항공에서 직접 수집하는 밴쿠버만).<br>
+    좌석 가용 여부만 표시 — 승급 조건·공제 마일은 대한항공 홈페이지에서 확인.<br>
     실제 예약은 대한항공 홈페이지에서 직접. 좌석은 수시로 바뀝니다.
   </p>
 </main>
+
+<div class="sheetbg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDate"></div></div>
 
 <script>
 const DOW=["일","월","화","수","목","금","토"];
@@ -313,38 +419,44 @@ const HOLIDAYS={
   "2028-01-01":"신정","2028-01-26":"설날 연휴","2028-01-27":"설날","2028-01-28":"설날 연휴"
 };
 const HORIZON_DAYS=360; // 가장 먼 오픈 출발일 = 오늘+이 값. 관측값(2026-11-06 기준 2027-11-01)에 맞춰 360. 틀리면 이 숫자만 조정.
-// 사이트 상위 메뉴. 활성 항목이 상단 타이틀 역할. 큰 사이트로 확장할 때 여기에 메뉴만 추가하면 옆에 붙음.
+// 사이트 상위 메뉴. 큰 사이트로 확장할 때 여기에 메뉴만 추가하면 이름 옆에 붙음.
 const MENUS=[
-  {id:"mileage", label:"마일리지 항공권 관리", active:true},
+  {id:"mileage", label:"마일리지 항공권", active:true},
   // 예) {id:"hotel", label:"호텔 관리", href:"../hotel/"},
 ];
-const DATA_SOURCE={name:"zoommytrip.kr", url:"https://zoommytrip.kr/"};
+const KE_BOOK_URL="https://www.koreanair.com/booking/search";
 const $=s=>document.querySelector(s);
 let DB=null;
 const REPO="zimsong/zoomwatch";
-let state={ tab:"seats", calCont:"all", tCity:"밴쿠버", trips:[], committed:[], draft:{out:null,in:null} };
-let TGT=new Set();      // 정확한 끝점: "city|dir|date"
+let state={ tab:"seats", calCont:"all", tCity:"밴쿠버", trips:[], committed:[], draft:{out:null,in:null}, expandAll:false, opened:new Set(), closed:new Set(), types:{E:true,U:true,P:true} };
 let TGTRANGE={};        // 여행 기간 전체: city -> Set(date)
-let TGT_OUT=new Set();  // 가는 날(출발) 끝점: "city|date" (방향 무관, 양쪽 캘린더 공통)
+let TGT_OUT=new Set();  // 가는 날(출발) 끝점: "city|date" (방향 무관, 양쪽 달력 공통)
 let TGT_IN=new Set();   // 오는 날(도착) 끝점: "city|date"
 function uid(){ return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
 function withIds(arr){ return (Array.isArray(arr)?arr:[]).map(t=>({id:t.id||uid(), city:t.city, out:t.out||null, in:t.in||null})); }
 function norm(arr){ return JSON.stringify((Array.isArray(arr)?arr:[]).map(t=>({city:t.city, out:t.out||null, in:t.in||null}))); }
-function loadDraftTrips(){ try{ return JSON.parse(localStorage.getItem("zw_trips")); }catch(e){ return null; } }
-function saveDraftTrips(){ try{ localStorage.setItem("zw_trips",JSON.stringify(state.trips)); }catch(e){} }
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function loadDraftTrips(){ try{ return JSON.parse(lsGet("zw_trips")); }catch(e){ return null; } }
+function saveDraftTrips(){ lsSet("zw_trips",JSON.stringify(state.trips)); }
 function clearDraftTrips(){ try{ localStorage.removeItem("zw_trips"); }catch(e){} }
 function tripsDirty(){ return norm(state.trips)!==norm(state.committed); }
 function eachDate(a,b,cb){ let s=a,e=b; if(s>e){const t=s;s=e;e=t;} let d=new Date(s+"T00:00:00Z"); const end=new Date(e+"T00:00:00Z"); while(d<=end){ cb(d.toISOString().slice(0,10)); d.setUTCDate(d.getUTCDate()+1); } }
+// 날짜는 모두 한국시간 기준(좌석 자료가 한국시간 기준이라서)
+function kstDate(addDays){ const d=new Date(Date.now()+9*3600e3); if(addDays) d.setUTCDate(d.getUTCDate()+addDays); return d.toISOString().slice(0,10); }
+function todayStr(){ return kstDate(0); }
+function horizonStr(){ return kstDate(HORIZON_DAYS); }
+function addDays(date,n){ const d=new Date(date+"T00:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function daysUntil(date){ return Math.round((new Date(date+"T00:00:00Z")-new Date(todayStr()+"T00:00:00Z"))/864e5); }
 // 여행 만료 판정: 복귀일(없으면 출발일)이 오늘보다 이전이면 '지난 여행' → 추적 중단.
-// (복귀일 당일까지는 활성, 다음 날 0시 KST부터 지난 여행. 크롤러도 이 규칙으로 타겟을 고름)
 function isPastTrip(t){ const d=t.in||t.out; return !!(d && d<todayStr()); }
 function activeTrips(){ return state.trips.filter(t=>!isPastTrip(t)); }
 function pastTrips(){ return state.trips.filter(isPastTrip); }
 function refreshTgt(){
-  TGT=new Set(); TGTRANGE={}; TGT_OUT=new Set(); TGT_IN=new Set();
+  TGTRANGE={}; TGT_OUT=new Set(); TGT_IN=new Set();
   activeTrips().forEach(t=>{
-    if(t.out){ TGT.add(t.city+"|O|"+t.out); TGT_OUT.add(t.city+"|"+t.out); }
-    if(t.in){ TGT.add(t.city+"|I|"+t.in); TGT_IN.add(t.city+"|"+t.in); }
+    if(t.out) TGT_OUT.add(t.city+"|"+t.out);
+    if(t.in) TGT_IN.add(t.city+"|"+t.in);
     const set=TGTRANGE[t.city]||(TGTRANGE[t.city]=new Set());
     if(t.out&&t.in) eachDate(t.out,t.in,d=>set.add(d));
     else if(t.out) set.add(t.out);
@@ -365,30 +477,47 @@ fetch("data.json"+_bust,{cache:"no-store"}).then(r=>r.json()).then(d=>{
 }).catch(()=>{ $("#loading").textContent="데이터를 불러오지 못했습니다."; });
 
 function cityList(){ return DB.cities.map(c=>c.city); }
-function seatsOf(city){ const c=DB.cities.find(x=>x.city===city); return c?c.seats:[]; }
-function bizDatesFor(city,dir){ const s=new Set(); seatsOf(city).forEach(x=>{ if(x[1]===dir && (x[4]||'B')!=='U')s.add(x[0]); }); return s; }
-function upgDatesFor(city,dir){ const s=new Set(); seatsOf(city).forEach(x=>{ if(x[1]===dir && (x[4]||'B')==='U')s.add(x[0]); }); return s; }
-function newDatesFor(city,dir){ const s=new Set(); seatsOf(city).forEach(x=>{ if(x[1]===dir && x[3])s.add(x[0]); }); return s; }
-function todayStr(){ return new Date().toISOString().slice(0,10); }
-function horizonStr(){ const d=new Date(); d.setDate(d.getDate()+HORIZON_DAYS); return d.toISOString().slice(0,10); }
-function cityOptions(){
+function cityObj(city){ return DB.cities.find(x=>x.city===city); }
+// 좌석 유형 세 가지: P=프레스티지 보너스(자료 태그 B), U=좌석승급, E=일반석 보너스(대한항공 직접 수집 도시만 자료가 있음)
+// 도시·방향별 좌석: biz/upg/eco = 날짜→출발시각, nw = 새로 뜬 날짜(P·U 기준)
+const _info={};
+function seatInfo(city,dir){
+  const k=city+"|"+dir; if(_info[k]) return _info[k];
+  const biz=new Map(), upg=new Map(), eco=new Map(), nw=new Set(), c=cityObj(city);
+  (c?c.seats:[]).forEach(x=>{ if(x[1]!==dir) return; const tag=x[4]||'B'; (tag==='U'?upg:tag==='E'?eco:biz).set(x[0],x[2]||""); if(x[3]&&tag!=='E') nw.add(x[0]); });
+  return (_info[k]={biz,upg,eco,nw});
+}
+function hasEco(city){ return seatInfo(city,"O").eco.size+seatInfo(city,"I").eco.size>0; }
+function ecoCount(city,dir){ return countIn(seatInfo(city,dir).eco); }
+function countIn(map){ const t=todayStr(),hz=horizonStr(); let n=0; map.forEach((v,d)=>{ if(d>=t&&d<=hz)n++; }); return n; }
+function seatCount(city,dir){ return countIn(seatInfo(city,dir).biz); }
+function upgCount(city,dir){ return countIn(seatInfo(city,dir).upg); }
+function cityOptions(first){
   const g={}; DB.cities.forEach(c=>{(g[c.cont]=g[c.cont]||[]).push(c.city);});
-  return Object.keys(g).map(ct=>`<optgroup label="${ct}">`+g[ct].map(ci=>`<option value="${ci}">${ci}</option>`).join("")+`</optgroup>`).join("");
+  return (first||"")+Object.keys(g).map(ct=>`<optgroup label="${ct}">`+g[ct].map(ci=>`<option value="${ci}">${ci}</option>`).join("")+`</optgroup>`).join("");
 }
 function fmtUpd(iso){ const d=new Date(iso),p=n=>String(n).padStart(2,"0"); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; }
+function dowOf(date){ return DOW[new Date(date+"T00:00:00Z").getUTCDay()]; }
+function fmtDate(d){ return d+"("+dowOf(d)+")"; }
+function fmtShort(d){ return d.slice(2).replace(/-/g,".")+"("+dowOf(d)+")"; }
+function plane(kind,cls){ return `<svg class="${cls||'ico'}" style="color:var(--${kind==='out'?'out':'in'});transform:rotate(${kind==='out'?45:135}deg)" aria-hidden="true"><use href="#i-plane"/></svg>`; }
+// 달력 칸 아래의 비행기 표식: 가는 날=파랑 이륙, 오는 날=보라 착륙
+function planeMark(kind){
+  const col=kind==="out"?"var(--out)":"var(--in)", rot=kind==="out"?45:135;
+  return `<svg class="pmk" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${rot} 12 12)" fill="${col}" d="M21,16v-2l-8-5V3.5C13,2.67 12.33,2 11.5,2S10,2.67 10,3.5V9l-8,5v2l8-2.5V19l-2,1.5V22l3.5-1 3.5,1v-1.5L13,19v-5.5L21,16z"/></svg>`;
+}
 
 // 자료 이상 표시: 원본이 갑자기 비면 data.json의 alert·stale에 마지막 정상 시각이 들어온다
-function staleOf(city){ const c=DB.cities.find(x=>x.city===city); return c&&c.stale; }
-function staleTag(city){ const s=staleOf(city); return s?`<span class="staletag">자료 이상 · ${fmtUpd(s)} 기준</span>`:""; }
+function staleTag(city){ const c=cityObj(city), s=c&&c.stale; return s?`<span class="staletag">자료 이상 · ${fmtUpd(s)} 기준</span>`:""; }
 function staleMsg(){
   const a=DB.alert;
-  if(a) return `⚠️ 자료 이상: ${a.all?"모든 도시":a.cities.slice(0,5).join(", ")+(a.cities.length>5?` 외 ${a.cities.length-5}곳`:"")}의 좌석이 원본에서 갑자기 사라져, 마지막 정상 자료(<b>${fmtUpd(a.last_ok)}</b>)를 보여 드리고 있어요. 그 뒤 바뀐 좌석은 반영되지 않았어요.`;
-  if(Date.now()-new Date(DB.updated)>36*3600e3) return `⚠️ 자료 이상: <b>${fmtUpd(DB.updated)}</b> 뒤로 자료가 갱신되지 않았어요.`;
+  if(a) return `자료 이상: ${a.all?"모든 도시":a.cities.slice(0,5).join(", ")+(a.cities.length>5?` 외 ${a.cities.length-5}곳`:"")}의 좌석이 원본에서 갑자기 사라져, 마지막 정상 자료(<b>${fmtUpd(a.last_ok)}</b>)를 보여 드리고 있어요. 그 뒤 바뀐 좌석은 반영되지 않았어요.`;
+  if(Date.now()-new Date(DB.updated)>36*3600e3) return `자료 이상: <b>${fmtUpd(DB.updated)}</b> 뒤로 자료가 갱신되지 않았어요.`;
   return "";
 }
 
 // 자료 대조: 대한항공 직접 수집과 zoommytrip 을 날짜별로 맞대어 본 결과(data.json 의 compare)
-function srcTag(city){ const c=DB.cities.find(x=>x.city===city); return c&&c.direct?`<span class="srctag">대한항공 직접 수집 · ${fmtUpd(c.direct).slice(5)} 기준</span>`:""; }
+function srcTag(city){ const c=cityObj(city); return c&&c.direct?`<span class="srctag">대한항공 직접 수집 · ${fmtUpd(c.direct).slice(5)}</span>`:""; }
 function pct(r){ return r==null?"–":(r*100).toFixed(1)+"%"; }
 function cmpChips(list){
   if(!list.length) return '<span class="cmpsub">없음</span>';
@@ -401,10 +530,10 @@ function renderCompare(){
   let html="";
   Object.keys(c.cities).forEach((city,i)=>{
     const r=c.cities[city], bt=r.by_tag||{};
-    const head=`🔎 자료 대조 · ${city} — 일치율 <b class="${r.rate!=null&&r.rate<0.95?'low':''}">${pct(r.rate)}</b> <span class="cmpsub">(프레스티지 ${pct(bt.B&&bt.B.rate)} · 승급 ${pct(bt.U&&bt.U.rate)})</span>`;
+    const head=`자료 대조 · ${city} — 일치율 <b class="${r.rate!=null&&r.rate<0.95?'low':''}">${pct(r.rate)}</b> <span class="cmpsub">(프레스티지 ${pct(bt.B&&bt.B.rate)} · 승급 ${pct(bt.U&&bt.U.rate)})</span>`;
     const body=`<div class="cmprow"><span class="lbl">대한항공에만 있음 ${r.only_direct.length}건</span><span class="cmpsub">zoommytrip이 놓친 좌석</span>${cmpChips(r.only_direct)}</div>`+
       `<div class="cmprow"><span class="lbl">zoommytrip에만 있음 ${r.only_zoom.length}건</span><span class="cmpsub">대한항공에는 없는 좌석</span>${cmpChips(r.only_zoom)}</div>`;
-    html += i===0 ? `<summary>${head}</summary>${body}` : `<div class="cmprow" style="font-weight:600">${head}</div>${body}`;
+    html += i===0 ? `<summary>${head}</summary>${body}` : `<div class="cmprow" style="font-weight:700">${head}</div>${body}`;
   });
   const tr=(c.trend||[]).slice(-7).map(x=>`${fmtUpd(x.collected).slice(5,10)} ${pct(x.rate)}`).join(" · ");
   html += `<div class="cmpnote">대한항공 직접 수집 ${fmtUpd(c.collected)} / zoommytrip 가져온 시각 ${fmtUpd(c.zoom_updated)}, ${Object.values(c.cities)[0].range.join(" ~ ")} 범위. `+
@@ -412,22 +541,66 @@ function renderCompare(){
   el.innerHTML=html;
 }
 
+function cellSample(cls,letters){ return `<i class="mc ${cls}"><span class="dn">7</span>${letters?`<span class="ty">${letters}</span>`:""}</i>`; }
+function legendHTML(){
+  return `<span>${cellSample("p out",'<i class="p">P</i>')}${cellSample("p in",'<i class="p">P</i>')}<b>P</b> 프레스티지 보너스 (가는편·오는편)</span>`+
+    `<span>${cellSample("u",'<i class="u">U</i>')}<b>U</b> 좌석승급</span>`+
+    `<span>${cellSample("e",'<i class="e">E</i>')}<b>E</b> 일반석 보너스 · 밴쿠버만</span>`+
+    `<span>${cellSample("new u",'<i class="u">U</i>')}새로 뜬 좌석</span>`+
+    `<span>${cellSample("trip","")}내 여행 기간</span>`+
+    `<span>${planeMark("out")}가는 날 ${planeMark("in")}오는 날</span>`+
+    `<span>${cellSample("holiday","")}공휴일</span>`+
+    `<span>${cellSample("today","")}오늘</span>`;
+}
+// 좌석 유형 켜고 끄기(E·U·P). 달력에는 켜 둔 유형만 표시한다.
+function renderTypeSel(){
+  const T=state.types;
+  document.querySelectorAll(".typesel").forEach(el=>{
+    el.innerHTML=`<span class="flabel">표시</span>`+["E","U","P"].map(k=>`<button data-t="${k}" class="t${k.toLowerCase()}" aria-pressed="${T[k]}" title="${k==="P"?"프레스티지 보너스":k==="U"?"좌석승급":"일반석 보너스"}">${k}</button>`).join("");
+  });
+}
+function toggleType(k){
+  const T=state.types; T[k]=!T[k];
+  if(!T.E&&!T.U&&!T.P) T[k]=true;   // 셋 다 끌 수는 없다
+  lsSet("watch_types",JSON.stringify(T));
+  renderTypeSel(); renderOverview(); renderTargetCal();
+}
+
 function boot(){
   $("#loading").hidden=true; $("#foot").hidden=false;
   $("#mainnav").innerHTML=MENUS.map(m=>`<a class="navitem${m.active?' active':''}"${m.href?` href="${m.href}"`:''}>${m.label}</a>`).join("");
-  $("#upd").innerHTML="업데이트: <b>"+fmtUpd(DB.updated)+"</b>";
+  $("#upd").innerHTML="갱신 <b>"+fmtUpd(DB.updated).slice(5)+"</b>";
+  $("#upd").title="마지막 자료 갱신: "+fmtUpd(DB.updated);
   const sm=staleMsg(); $("#staleBan").hidden=!sm; $("#staleBan").innerHTML=sm;
   renderCompare();
-  document.querySelectorAll(".openinfo").forEach(el=>el.innerHTML=`현재 예약 가능한 가장 먼 출발일은 <b>${horizonStr()}</b>입니다. 그 이후(회색)는 아직 오픈 전이지만, <b>미리 여행 날짜로 지정</b>해둘 수 있어요.`);
-  const opts=cityOptions(); $("#tCity").innerHTML=opts;
+  const lg=legendHTML(), wide=window.matchMedia("(min-width:700px)").matches;
+  document.querySelectorAll(".lgbox").forEach(b=>{ b.querySelector(".legend").innerHTML=lg; b.open=wide; });  // 좁은 화면에서는 접어 둔다
+  document.querySelectorAll(".openinfo").forEach(el=>el.innerHTML=`지금 예약할 수 있는 가장 먼 출발일은 <b>${horizonStr()}</b>입니다. 그 뒤(흐린 날짜)는 아직 오픈 전이지만 <b>미리 여행 날짜로 지정</b>해 둘 수 있어요.`);
+  $("#tCity").innerHTML=cityOptions();
+  $("#jump").innerHTML=cityOptions('<option value="">도시 바로가기…</option>');
   if(!cityList().includes(state.tCity)) state.tCity=cityList()[0];
   $("#tCity").value=state.tCity;
+  state.expandAll=lsGet("watch_expand_all")==="1";
+  try{ const t=JSON.parse(lsGet("watch_types")); if(t&&(t.E||t.U||t.P)) state.types={E:!!t.E,U:!!t.U,P:!!t.P}; }catch(e){}
+  renderTypeSel();
+  document.querySelectorAll(".typesel").forEach(el=>el.onclick=e=>{ const b=e.target.closest("button"); if(b) toggleType(b.dataset.t); });
   refreshTgt();
 
   $("#tab-seats").onclick=()=>setTab("seats"); $("#tab-target").onclick=()=>setTab("target");
-  $("#contFilter").onclick=e=>{ const b=e.target.closest("button"); if(!b)return; state.calCont=b.dataset.v; [...$("#contFilter").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===state.calCont)); renderOverview(); };
-  // 개요에서 좌석 날짜 클릭 → 그 도시·방향을 새 여행 후보로 담고 타겟 탭으로 이동
-  $("#overview").onclick=e=>{ const c=e.target.closest(".mc.day:not(.past)"); if(!c)return; const y=c.closest(".year"); if(!y)return; state.tCity=y.dataset.city; $("#tCity").value=state.tCity; pickDraft(y.dataset.dir,c.dataset.date); setTab("target"); $("#panel-target").scrollIntoView({behavior:"smooth",block:"start"}); };
+  $("#goTarget").onclick=()=>{ setTab("target"); window.scrollTo({top:0}); };
+  $("#contFilter").onclick=e=>{ const b=e.target.closest("button"); if(!b)return; setCont(b.dataset.v); };
+  $("#jump").onchange=e=>{ const v=e.target.value; e.target.value=""; if(v) jumpTo(v); };
+  $("#expandAll").onclick=()=>{ state.expandAll=!state.expandAll; state.opened.clear(); state.closed.clear(); lsSet("watch_expand_all",state.expandAll?"1":"0"); renderOverview(); };
+  // 도시를 펼칠 때 달력을 그린다(처음부터 30개 도시를 다 그리지 않음)
+  $("#overview").addEventListener("toggle",e=>{
+    const d=e.target; if(!d.classList||!d.classList.contains("citysec")) return;
+    const city=d.dataset.city;
+    if(d.open){ state.opened.add(city); state.closed.delete(city); const b=d.querySelector(".citybody"); if(!b.dataset.done){ b.innerHTML=cityBody(city); b.dataset.done="1"; } }
+    else { state.closed.add(city); state.opened.delete(city); }
+  },true);
+  // 날짜를 누르면 그날의 좌석 내용을 보여 준다
+  $("#overview").onclick=e=>{ const c=e.target.closest(".mc.day:not(.past)"); if(!c)return; const y=c.closest(".year"); if(!y)return; openSheet(y.dataset.city,y.dataset.dir,c.dataset.date); };
+  $("#tripStrip").onclick=e=>{ const b=e.target.closest(".tsum"); if(!b)return; state.tCity=b.dataset.city; $("#tCity").value=state.tCity; state.draft={out:null,in:null}; renderTargetCal(); setTab("target"); window.scrollTo({top:0}); };
   $("#tCity").onchange=e=>{ state.tCity=e.target.value; state.draft={out:null,in:null}; renderTargetCal(); };
   $("#yearTOut").onclick=e=>{ const c=e.target.closest(".mc.day:not(.past)"); if(!c)return; pickDraft("O",c.dataset.date); };
   $("#yearTIn").onclick=e=>{ const c=e.target.closest(".mc.day:not(.past)"); if(!c)return; pickDraft("I",c.dataset.date); };
@@ -436,9 +609,11 @@ function boot(){
   $("#copyJson").onclick=copySaveJson;
   $("#toggleJson").onclick=()=>{ const t=$("#saveJson"); t.hidden=!t.hidden; $("#toggleJson").textContent=t.hidden?"코드 보기":"코드 숨기기"; };
   $("#revertTrips").onclick=()=>{ state.trips=state.committed.slice(); clearDraftTrips(); state.draft={out:null,in:null}; afterTripChange(); };
+  $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
+  document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
 
   setTab(location.hash==="#target"?"target":"seats");
-  renderOverview(); renderTargetCal(); renderTargets(); renderSaveState();
+  renderTripStrip(); renderOverview(); renderTargetCal(); renderTargets(); renderSaveState();
 }
 function setTab(t){
   state.tab=t;
@@ -446,17 +621,16 @@ function setTab(t){
   $("#panel-seats").hidden=(t!=="seats"); $("#panel-target").hidden=(t!=="target");
   try{ history.replaceState(null,"","#"+t); }catch(e){}
 }
-
-// 타겟/여행 공통
-function isTarget(city,dir,date){ return !!(TGTRANGE[city]&&TGTRANGE[city].has(date)); }  // 여행 기간 내(점)
-function isEndpoint(city,dir,date){ return TGT.has(city+"|"+dir+"|"+date); }  // (레거시)
-// 방향 무관: 내가 지정한 날짜는 가는/오는 캘린더 양쪽에 동일하게 표기. 가는 날 우선.
-function endpointKind(city,date){ if(TGT_OUT.has(city+"|"+date))return "out"; if(TGT_IN.has(city+"|"+date))return "in"; return null; }
-// 끝점 비행기 마커(벡터): 가는 날=파랑 이륙, 오는 날=보라 착륙. 색상이 들어가 작은 셀에서도 잘 보임.
-function planeMark(kind){
-  const col=kind==="out"?"var(--out)":"var(--in)", rot=kind==="out"?45:135;
-  return `<svg class="pmk" viewBox="0 0 24 24" aria-hidden="true"><path transform="rotate(${rot} 12 12)" fill="${col}" d="M21,16v-2l-8-5V3.5C13,2.67 12.33,2 11.5,2S10,2.67 10,3.5V9l-8,5v2l8-2.5V19l-2,1.5V22l3.5-1 3.5,1v-1.5L13,19v-5.5L21,16z"/></svg>`;
+function setCont(v){
+  state.calCont=v;
+  [...$("#contFilter").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.v===v));
+  renderOverview();
 }
+
+// 여행 공통
+function inTrip(city,date){ return !!(TGTRANGE[city]&&TGTRANGE[city].has(date)); }
+// 방향 무관: 내가 지정한 날짜는 가는/오는 달력 양쪽에 똑같이 표기. 가는 날 우선.
+function endpointKind(city,date){ if(TGT_OUT.has(city+"|"+date))return "out"; if(TGT_IN.has(city+"|"+date))return "in"; return null; }
 function pickDraft(dir,date){
   const d=state.draft;
   // 같은 날짜 다시 누르면 해제(토글)
@@ -478,79 +652,56 @@ function addTrip(){
   afterTripChange();
 }
 function removeTrip(id){ state.trips=state.trips.filter(t=>t.id!==id); saveDraftTrips(); afterTripChange(); }
-function afterTripChange(){ refreshTgt(); renderOverview(); renderTargetCal(); renderTargets(); renderSaveState(); }
+function afterTripChange(){ refreshTgt(); renderTripStrip(); renderOverview(); renderTargetCal(); renderTargets(); renderSaveState(); }
 
-// ① 연간 캘린더
-function monthRange(){ const now=new Date(); let y=now.getFullYear(),m=now.getMonth()+1,out=[]; for(let i=0;i<15;i++){out.push(y+"-"+String(m).padStart(2,"0"));m++;if(m>12){m=1;y++;}} return out; }
-function renderYear(city,dir){
-  const bizSet=bizDatesFor(city,dir), upgSet=upgDatesFor(city,dir), newSet=newDatesFor(city,dir), today=todayStr(), horizon=horizonStr(), dcls=dir==="O"?"out":"in";
-  const draftDate=dir==="O"?state.draft.out:state.draft.in;
-  let html="",total=0;
+// 연간 달력(도시·방향 하나). draftDate: 타겟 탭에서 고르는 중인 날짜
+function monthRange(){ const t=todayStr(); let y=+t.slice(0,4),m=+t.slice(5,7),out=[]; for(let i=0;i<15;i++){out.push(y+"-"+String(m).padStart(2,"0"));m++;if(m>12){m=1;y++;}} return out; }
+function renderMonths(city,dir,draftDate){
+  const {biz,upg,eco,nw}=seatInfo(city,dir), today=todayStr(), horizon=horizonStr(), dcls=dir==="O"?"out":"in", T=state.types;
+  let html="";
   for(const ym of monthRange()){
     const [y,m]=ym.split("-").map(Number);
     const startDow=new Date(Date.UTC(y,m-1,1)).getUTCDay(), days=new Date(Date.UTC(y,m,0)).getUTCDate();
     let cells="",cnt=0;
     for(let i=0;i<startDow;i++) cells+='<div class="mc blank"></div>';
     for(let day=1;day<=days;day++){
-      const date=y+"-"+String(m).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-      const dow=new Date(Date.UTC(y,m-1,day)).getUTCDay();
+      const date=ym+"-"+String(day).padStart(2,"0");
+      const dow=(startDow+day-1)%7;
       const beyond=date>horizon, past=date<today;
-      const hasBiz=!beyond&&bizSet.has(date), hasUpg=!beyond&&upgSet.has(date), hasSeat=hasBiz||hasUpg, nw=!beyond&&newSet.has(date);
-      const tgt=isTarget(city,dir,date), ek=endpointKind(city,date), tend=!!ek, hol=HOLIDAYS[date];
+      const hasBiz=T.P&&!beyond&&biz.has(date), hasUpg=T.U&&!beyond&&upg.has(date), hasEco=T.E&&!beyond&&eco.has(date), isNew=(hasBiz||hasUpg)&&nw.has(date);
+      const ek=endpointKind(city,date), hol=HOLIDAYS[date];
       if(hasBiz&&!past) cnt++;
       let cls="mc day";
       if(dow===0)cls+=" sun"; if(hol)cls+=" holiday"; if(beyond)cls+=" beyond";
-      if(hasBiz)cls+=" seat "+dcls; else if(hasUpg)cls+=" upg"; if(hasBiz&&hasUpg)cls+=" bizupg"; if(hasSeat&&nw)cls+=" new";
-      if(tend)cls+=" tripend "+(ek==="out"?"tstart":"tret"); else if(tgt&&!hasSeat)cls+=" band";
-      if(date===draftDate)cls+=" draft"; if(past)cls+=" past";
-      const arw=tend?planeMark(ek):"";
-      cells+=`<div class="${cls}" data-date="${date}"${hol?` title="${hol}"`:''}>${day}${arw}</div>`;
+      if(hasBiz)cls+=" p "+dcls; else if(hasUpg)cls+=" u"; else if(hasEco)cls+=" e";
+      if(isNew)cls+=" new";
+      if(inTrip(city,date))cls+=" trip"; if(ek)cls+=" tripend";
+      if(date===today)cls+=" today"; if(date===draftDate)cls+=" draft"; if(past)cls+=" past";
+      const tip=[fmtDate(date)]; if(hol)tip.push(hol);
+      if(hasBiz)tip.push("P 프레스티지 보너스"+(biz.get(date)?" "+biz.get(date):"")); if(hasUpg)tip.push("U 좌석승급"); if(hasEco)tip.push("E 일반석 보너스");
+      if(!hasBiz&&!hasUpg&&!hasEco)tip.push(beyond?"오픈 전":"좌석 없음"); if(isNew)tip.push("새로 뜸");
+      const ty=(hasEco?'<i class="e">E</i>':"")+(hasUpg?'<i class="u">U</i>':"")+(hasBiz?'<i class="p">P</i>':"");
+      cells+=`<div class="${cls}" data-date="${date}" title="${tip.join(" · ")}"><span class="dn">${day}</span>${ty?`<span class="ty">${ty}</span>`:""}${ek?planeMark(ek):""}</div>`;
     }
-    total+=cnt;
-    html+=`<div class="mini"><div class="mt"><span>${y}.${String(m).padStart(2,"0")}</span>${cnt?`<span class="cnt">${cnt}일</span>`:''}</div>`+
-      `<div class="mg">`+DOW.map((d,i)=>`<div class="dh${i===0?' sun':''}">${d}</div>`).join("")+cells+`</div></div>`;
-  }
-  return {html,total};
-}
-// ①-전체개요: 도시별 가는편/오는편 캘린더(13개월 전체)
-function seatCount(city,dir){ const today=todayStr(),hz=horizonStr(); let n=0; seatsOf(city).forEach(x=>{ if(x[1]===dir&&(x[4]||'B')!=='U'&&x[0]>=today&&x[0]<=hz)n++; }); return n; }
-function upgCount(city,dir){ const today=todayStr(),hz=horizonStr(); let n=0; seatsOf(city).forEach(x=>{ if(x[1]===dir&&(x[4]||'B')==='U'&&x[0]>=today&&x[0]<=hz)n++; }); return n; }
-function renderYearMonths(city,dir,months){
-  const bizSet=bizDatesFor(city,dir), upgSet=upgDatesFor(city,dir), newSet=newDatesFor(city,dir), today=todayStr(), horizon=horizonStr(), dcls=dir==="O"?"out":"in";
-  let html="";
-  for(const ym of months){
-    const [y,m]=ym.split("-").map(Number);
-    const startDow=new Date(Date.UTC(y,m-1,1)).getUTCDay(), days=new Date(Date.UTC(y,m,0)).getUTCDate();
-    let cells="",cnt=0;
-    for(let i=0;i<startDow;i++) cells+='<div class="mc blank"></div>';
-    for(let day=1;day<=days;day++){
-      const date=y+"-"+String(m).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-      const dow=new Date(Date.UTC(y,m-1,day)).getUTCDay();
-      const beyond=date>horizon, past=date<today;
-      const hasBiz=!beyond&&bizSet.has(date), hasUpg=!beyond&&upgSet.has(date), hasSeat=hasBiz||hasUpg, nw=!beyond&&newSet.has(date);
-      const tgt=isTarget(city,dir,date), ek=endpointKind(city,date), tend=!!ek, hol=HOLIDAYS[date];
-      if(hasBiz&&!past) cnt++;
-      let cls="mc day";
-      if(dow===0)cls+=" sun"; if(hol)cls+=" holiday"; if(beyond)cls+=" beyond";
-      if(hasBiz)cls+=" seat "+dcls; else if(hasUpg)cls+=" upg"; if(hasBiz&&hasUpg)cls+=" bizupg"; if(hasSeat&&nw)cls+=" new";
-      if(tend)cls+=" tripend "+(ek==="out"?"tstart":"tret"); else if(tgt&&!hasSeat)cls+=" band";
-      if(past)cls+=" past";
-      const arw=tend?planeMark(ek):"";
-      cells+=`<div class="${cls}" data-date="${date}"${hol?` title="${hol}"`:''}>${day}${arw}</div>`;
-    }
-    html+=`<div class="mini"><div class="mt"><span>${y}.${String(m).padStart(2,"0")}</span>${cnt?`<span class="cnt">${cnt}일</span>`:''}</div>`+
+    html+=`<div class="mini${cnt?"":" empty"}"><div class="mt"><span>${y}.${String(m).padStart(2,"0")}</span>${cnt?`<span class="cnt">P ${cnt}일</span>`:''}</div>`+
       `<div class="mg">`+DOW.map((d,i)=>`<div class="dh${i===0?' sun':''}">${d}</div>`).join("")+cells+`</div></div>`;
   }
   return html;
 }
-function renderCitySection(city){
-  const months=monthRange(), oc=seatCount(city,"O"), ic=seatCount(city,"I"), ou=upgCount(city,"O"), iu=upgCount(city,"I");
-  const oY=renderYearMonths(city,"O",months), iY=renderYearMonths(city,"I",months);
-  const cnt=(biz,upg)=>{ const a=[]; if(biz)a.push(`가능일 <b>${biz}일</b>`); if(upg)a.push(`<span class="upgc">U <b>${upg}일</b></span>`); return a.length?a.join(" · "):'없음'; };
-  return `<div class="citysec"><h3 class="cityname">${city}${srcTag(city)}${staleTag(city)}</h3><div class="split">`+
-    `<div class="half out"><div class="halfhead"><span class="dirtag out">🛫 가는편 ICN→${city}</span><span class="halfcnt">${cnt(oc,ou)}</span></div><div class="year" data-city="${city}" data-dir="O">${oY}</div></div>`+
-    `<div class="half in"><div class="halfhead"><span class="dirtag in">🛬 오는편 ${city}→ICN</span><span class="halfcnt">${cnt(ic,iu)}</span></div><div class="year" data-city="${city}" data-dir="I">${iY}</div></div>`+
-    `</div></div>`;
+function cntText(city,dir){ const a=[`P <b>${seatCount(city,dir)}일</b>`,`<span class="upgc">U <b>${upgCount(city,dir)}일</b></span>`]; if(hasEco(city))a.push(`<span class="ecoc">E <b>${ecoCount(city,dir)}일</b></span>`); return a.join(" · "); }
+function cityBody(city){
+  return `<div class="half out"><div class="halfhead"><span class="dirtag out">${plane("out")}가는편 ICN → ${city}</span><span class="halfcnt">${cntText(city,"O")}</span></div><div class="year" data-city="${city}" data-dir="O">${renderMonths(city,"O")}</div></div>`+
+    `<div class="half in"><div class="halfhead"><span class="dirtag in">${plane("in")}오는편 ${city} → ICN</span><span class="halfcnt">${cntText(city,"I")}</span></div><div class="year" data-city="${city}" data-dir="I">${renderMonths(city,"I")}</div></div>`;
+}
+function cstat(kind,n,u){ return `<span class="cstat ${n?kind:'zero'}">${plane(kind)}P ${n}일${u?`<i>U ${u}</i>`:""}</span>`; }
+function citySection(city,open){
+  const oc=seatCount(city,"O"), ic=seatCount(city,"I"), ou=upgCount(city,"O"), iu=upgCount(city,"I");
+  const nTrip=activeTrips().filter(t=>t.city===city).length;
+  return `<details class="citysec" data-city="${city}"${open?" open":""}><summary>`+
+    `<svg class="chev" aria-hidden="true"><use href="#i-chev"/></svg><span class="cn">${city}</span>`+
+    `<span class="tags">${nTrip?`<span class="triptag">내 여행 ${nTrip}건</span>`:""}${srcTag(city)}${staleTag(city)}</span>`+
+    `<span class="sum">${cstat("out",oc,ou)}${cstat("in",ic,iu)}</span></summary>`+
+    `<div class="citybody"${open?' data-done="1"':""}>${open?cityBody(city):""}</div></details>`;
 }
 // 대륙 랜드마크 배너 (직접 그린 SVG 벡터)
 const CONT_META={
@@ -607,30 +758,107 @@ function bannerSVG(ct){
 function contBanner(ct,n){
   return `<div class="cbanner">${bannerSVG(ct)}<div class="cboverlay"><div><div class="cbtitle">${ct}</div><div class="cbsub">${CONT_META[ct].sub}</div></div><span class="cbcount">${n}개 도시</span></div></div>`;
 }
+// 내 도시 = 여행을 등록한 도시 + 대한항공에서 직접 수집하는 도시. 맨 위에 펼쳐서 보여 준다.
+function pinnedCities(){
+  const s=[], all=cityList();
+  [...activeTrips()].sort(tripSort).forEach(t=>{ if(all.includes(t.city)&&!s.includes(t.city)) s.push(t.city); });
+  DB.cities.forEach(c=>{ if(c.direct&&!s.includes(c.city)) s.push(c.city); });
+  return s;
+}
+function isOpen(city,pinned){ if(state.closed.has(city)) return false; return state.expandAll||pinned||state.opened.has(city); }
 function renderOverview(){
-  const cont=state.calCont, order=["북미","일본","아시아","유럽","오세아니아"], groups={};
-  DB.cities.forEach(c=>{ if(cont!=="all"&&c.cont!==cont)return; (groups[c.cont]=groups[c.cont]||[]).push(c.city); });
+  const cont=state.calCont, order=["북미","일본","아시아","유럽","오세아니아"], groups={}, pins=pinnedCities();
+  const btn=$("#expandAll"); btn.textContent=state.expandAll?"모두 접기":"모두 펼치기"; btn.setAttribute("aria-pressed",String(state.expandAll));
   let html="";
-  for(const ct of order){ if(!groups[ct])continue;
-    html+=`<div class="contgroup">`+contBanner(ct,groups[ct].length)+groups[ct].map(renderCitySection).join("")+`</div>`;
+  if((cont==="all"||cont==="mine")&&pins.length){
+    html+=`<div class="grouphd">내 도시 <small>여행을 등록했거나 대한항공에서 직접 수집하는 도시</small></div>`+pins.map(c=>citySection(c,isOpen(c,true))).join("");
+  }
+  if(cont==="mine"&&!pins.length) html='<div class="emptyt">아직 등록한 여행이 없습니다. \'타겟 캘린더\'에서 여행을 추가하면 그 도시가 여기에 모입니다.</div>';
+  if(cont!=="mine"){
+    DB.cities.forEach(c=>{ if(cont!=="all"&&c.cont!==cont)return; if(cont==="all"&&pins.includes(c.city))return; (groups[c.cont]=groups[c.cont]||[]).push(c.city); });
+    for(const ct of order){ if(!groups[ct])continue;
+      html+=contBanner(ct,groups[ct].length)+groups[ct].map(c=>citySection(c,isOpen(c,cont!=="all"&&pins.includes(c)))).join("");
+    }
   }
   const noData=(DB.cities||[]).length===0;
   const emptyMsg=noData
-    ? '<div class="emptyt"><b>현재 대한항공 보너스 좌석 데이터가 들어오지 않고 있습니다.</b><br>원본(zoommytrip)이 대한항공 수집을 중단한 상태예요. 데이터가 다시 들어오면 자동으로 복구됩니다.<br>더 안정적인 대안으로 대한항공 직접 수집(자체 크롤러)을 준비 중입니다.</div>'
-    : '<div class="emptyt">이 지역은 현재 표시할 좌석이 없습니다.</div>';
+    ? '<div class="emptyt"><b>지금 대한항공 보너스 좌석 자료가 들어오지 않고 있습니다.</b><br>자료가 다시 들어오면 자동으로 복구됩니다.</div>'
+    : '<div class="emptyt">이 지역은 지금 표시할 좌석이 없습니다.</div>';
   $("#overview").innerHTML=html||emptyMsg;
 }
-function fmtDate(d){ const dt=new Date(d); return d+"("+DOW[dt.getUTCDay()]+")"; }
+function jumpTo(city){
+  const find=()=>[...document.querySelectorAll("#overview .citysec")].find(d=>d.dataset.city===city);
+  if(state.tab!=="seats") setTab("seats");
+  if(!find()) setCont("all");
+  const d=find(); if(!d) return;
+  d.open=true;
+  requestAnimationFrame(()=>d.scrollIntoView({behavior:"smooth",block:"start"}));
+}
+
+// 여행의 한 구간(가는 날 또는 오는 날) 좌석 상태
+function legStatus(city,dir,date){
+  const {biz,upg,eco}=seatInfo(city,dir);
+  if(date<todayStr()) return {cls:"no",text:"지남",hit:false};
+  if(date>horizonStr()) return {cls:"wait",text:`오픈 전 · ${addDays(date,-HORIZON_DAYS).slice(5).replace("-","/")}쯤`,hit:false};
+  if(biz.has(date)) return {cls:"yes",text:"P 있음",hit:true};
+  if(upg.has(date)) return {cls:"upgp",text:"U만 있음",hit:false};
+  if(eco.has(date)) return {cls:"ecop",text:"E만 있음",hit:false};
+  return {cls:"no",text:"없음",hit:false};
+}
+function legPill(city,dir,date){ const s=legStatus(city,dir,date); return `<span class="pill ${s.cls}">${s.text}</span>`; }
+function ddText(t){ const d=t.out||t.in, n=daysUntil(d); return n>0?`D-${n}`:(n===0?"오늘":"여행 중"); }
+function tripSort(a,b){ return (a.out||a.in||"").localeCompare(b.out||b.in||"")||a.city.localeCompare(b.city); }
+function renderTripStrip(){
+  const act=[...activeTrips()].sort(tripSort);
+  $("#tripStripWrap").hidden=!act.length;
+  const n=$("#tabTripN"); n.hidden=!act.length; n.textContent=act.length;
+  $("#tripStrip").innerHTML=act.map(t=>{
+    const so=t.out&&legStatus(t.city,"O",t.out), si=t.in&&legStatus(t.city,"I",t.in);
+    const hit=(so&&so.hit)||(si&&si.hit);
+    return `<button class="tsum${hit?" hit":""}" data-city="${t.city}"><span class="th"><span class="tc">${t.city}</span><span class="dd">${ddText(t)}</span></span>`+
+      (t.out?`<span class="tl">${plane("out")}<span class="d">${fmtShort(t.out)}</span><span class="pill ${so.cls}">${so.text}</span></span>`:"")+
+      (t.in?`<span class="tl">${plane("in")}<span class="d">${fmtShort(t.in)}</span><span class="pill ${si.cls}">${si.text}</span></span>`:"")+`</button>`;
+  }).join("");
+}
+
+// 날짜 상세 창
+function openSheet(city,dir,date){
+  const {biz,upg,eco,nw}=seatInfo(city,dir), beyond=date>horizonStr(), hol=HOLIDAYS[date], ek=endpointKind(city,date);
+  const hasBiz=!beyond&&biz.has(date), hasUpg=!beyond&&upg.has(date), hasE=!beyond&&eco.has(date), ecoData=hasEco(city);
+  const route=dir==="O"?`가는편 ICN → ${city}`:`오는편 ${city} → ICN`;
+  const row=(l,k,has,time,nodata)=>`<div class="row"><span class="lt t${l.toLowerCase()}">${l}</span><span class="k">${k}</span>${has&&time?`<span class="t">${time} 출발</span>`:""}<span class="pill ${nodata||beyond?"wait":(has?"yes":"no")}">${nodata?"자료 없음":beyond?"오픈 전":(has?"있음":"없음")}</span></div>`;
+  const notes=[];
+  if((hasBiz||hasUpg)&&nw.has(date)) notes.push('<span class="note new">새로 뜬 좌석</span>');
+  if(hol) notes.push(`<span class="note hol">${hol}</span>`);
+  if(ek) notes.push(`<span class="note trip">내 여행 ${ek==="out"?"가는 날":"오는 날"}</span>`); else if(inTrip(city,date)) notes.push('<span class="note trip">내 여행 기간</span>');
+  if(beyond) notes.push(`<span class="note">${addDays(date,-HORIZON_DAYS)}쯤 열릴 예정</span>`);
+  $("#sheet").innerHTML=`<div class="sh"><div><div class="sdate" id="sheetDate">${fmtDate(date)}</div><div class="sroute" style="color:var(--${dir==="O"?"out":"in"})">${route}</div></div><button class="x" id="sheetX" aria-label="닫기">×</button></div>`+
+    `<div class="rows">${row("P","프레스티지 보너스",hasBiz,biz.get(date))}${row("U","좌석승급",hasUpg,upg.get(date))}${row("E","일반석 보너스",hasE,eco.get(date),!ecoData)}</div>`+
+    (notes.length?`<div class="notes">${notes.join("")}</div>`:"")+
+    `<div class="acts"><button class="act out" data-leg="out">${plane("out")}<span>가는 날로 지정</span></button><button class="act in" data-leg="in">${plane("in")}<span>오는 날로 지정</span></button></div>`+
+    `<a class="ext" href="${KE_BOOK_URL}" target="_blank" rel="noopener">대한항공에서 예매 화면 열기 ↗</a>`;
+  $("#sheet").querySelectorAll(".act .ico").forEach(i=>i.style.color="#fff");
+  $("#sheetX").onclick=closeSheet;
+  $("#sheet").querySelectorAll(".act").forEach(b=>b.onclick=()=>{
+    if(state.tCity!==city){ state.tCity=city; $("#tCity").value=city; state.draft={out:null,in:null}; }
+    state.draft[b.dataset.leg]=date;
+    closeSheet(); renderTargetCal(); setTab("target"); window.scrollTo({top:0});
+  });
+  $("#sheetBg").hidden=false;
+  $("#sheetX").focus();
+}
+function closeSheet(){ $("#sheetBg").hidden=true; }
+
 function renderTargetCal(){
   refreshTgt();
   $("#tCityOut").textContent=state.tCity; $("#tCityIn").textContent=state.tCity;
-  $("#yearTOut").innerHTML=renderYear(state.tCity,"O").html;
-  $("#yearTIn").innerHTML=renderYear(state.tCity,"I").html;
-  $("#tCntOut").innerHTML=`가능일 <b>${seatCount(state.tCity,"O")}일</b>`;
-  $("#tCntIn").innerHTML=`가능일 <b>${seatCount(state.tCity,"I")}일</b>`;
+  $("#yearTOut").innerHTML=renderMonths(state.tCity,"O",state.draft.out);
+  $("#yearTIn").innerHTML=renderMonths(state.tCity,"I",state.draft.in);
+  $("#tCntOut").innerHTML=cntText(state.tCity,"O");
+  $("#tCntIn").innerHTML=cntText(state.tCity,"I");
   const so=$("#draftOut"), si=$("#draftIn");
-  so.textContent=state.draft.out?fmtDate(state.draft.out):"달력에서 선택"; so.classList.toggle("empty",!state.draft.out);
-  si.textContent=state.draft.in?fmtDate(state.draft.in):"달력에서 선택"; si.classList.toggle("empty",!state.draft.in);
+  so.innerHTML=state.draft.out?fmtDate(state.draft.out)+" "+legPill(state.tCity,"O",state.draft.out):"달력에서 선택"; so.classList.toggle("empty",!state.draft.out);
+  si.innerHTML=state.draft.in?fmtDate(state.draft.in)+" "+legPill(state.tCity,"I",state.draft.in):"달력에서 선택"; si.classList.toggle("empty",!state.draft.in);
   $("#slotOut").classList.toggle("active",!!state.draft.out);
   $("#slotIn").classList.toggle("active",!!state.draft.in);
   const nextLeg = !state.draft.out ? "out" : (!state.draft.in ? "in" : "out");
@@ -639,19 +867,14 @@ function renderTargetCal(){
   $("#tripAdd").disabled=!(state.draft.out||state.draft.in);
 }
 
-// ② 내 여행 목록
-function tripSort(a,b){ return (a.out||a.in||"").localeCompare(b.out||b.in||"")||a.city.localeCompare(b.city); }
-function legPill(city,dir,date){
-  const biz=bizDatesFor(city,dir).has(date), upg=upgDatesFor(city,dir).has(date);
-  return biz?`<span class="pill yes">좌석○</span>`:(upg?`<span class="pill upgp">U 가능</span>`:`<span class="pill no">아직</span>`);
-}
+// 내 여행 목록
 function tripCard(t,dim){
   const legs=[];
-  if(t.out) legs.push(`<span class="leg"><span class="lgdir" style="color:var(--out)">🛫 ${fmtDate(t.out)}</span>${dim?"":legPill(t.city,"O",t.out)}</span>`);
-  if(t.in) legs.push(`<span class="leg"><span class="lgdir" style="color:var(--in)">🛬 ${fmtDate(t.in)}</span>${dim?"":legPill(t.city,"I",t.in)}</span>`);
-  const both=!dim&&t.out&&t.in&&bizDatesFor(t.city,"O").has(t.out)&&bizDatesFor(t.city,"I").has(t.in);
-  return `<div class="tcard${dim?" donetrip":""}"><div class="tinfo"><div class="tdate">${t.city}</div><div class="legs">${legs.join("")}</div></div>`+
-    (both?`<span class="pill both">둘다 가능 🎯</span>`:"")+
+  if(t.out) legs.push(`<span class="leg">${plane("out")}${fmtDate(t.out)}${dim?"":legPill(t.city,"O",t.out)}</span>`);
+  if(t.in) legs.push(`<span class="leg">${plane("in")}${fmtDate(t.in)}${dim?"":legPill(t.city,"I",t.in)}</span>`);
+  const both=!dim&&t.out&&t.in&&legStatus(t.city,"O",t.out).hit&&legStatus(t.city,"I",t.in).hit;
+  return `<div class="tcard${dim?" donetrip":""}"><div class="tinfo"><div class="tdate">${t.city}${dim?"":`<span class="dd">${ddText(t)}</span>`}</div><div class="legs">${legs.join("")}</div></div>`+
+    (both?`<span class="pill both">둘 다 가능</span>`:"")+
     `<button class="del" data-id="${t.id}" aria-label="삭제">×</button></div>`;
 }
 function renderTargets(){
@@ -676,7 +899,7 @@ function renderTargets(){
 function renderSaveState(){
   const dirty=tripsDirty();
   $("#tripBanner").hidden=!dirty;
-  if(dirty) $("#tripBanner").textContent="⚠️ 변경사항이 아직 GitHub에 저장되지 않았습니다. 아래 '내 여행'의 저장용 코드를 복사해 반영하세요(안 하면 이 기기에만 남습니다).";
+  if(dirty) $("#tripBanner").textContent="변경사항이 아직 GitHub에 저장되지 않았습니다. 아래 '내 여행'의 저장용 코드를 복사해 반영하세요(안 하면 이 기기에만 남습니다).";
   $("#saveBox").hidden=(state.trips.length===0 && !dirty);
   $("#saveJson").value=JSON.stringify({trips:state.trips.map(t=>({city:t.city,out:t.out,in:t.in}))},null,2);
   $("#ghEdit").href="https://github.com/"+REPO+"/edit/main/docs/trips.json";
@@ -684,9 +907,11 @@ function renderSaveState(){
 }
 function copySaveJson(){
   const ta=$("#saveJson"), msg=$("#saveMsg");
-  const done=()=>{ msg.style.color="var(--ok)"; msg.textContent="✓ 복사됨. 'GitHub에서 trips.json 편집 열기'로 가서 전체를 지우고 붙여넣은 뒤 커밋하세요."; };
+  const done=()=>{ msg.style.color="var(--ok)"; msg.textContent="✓ 복사됨. 'GitHub에서 편집 열기'로 가서 전체를 지우고 붙여넣은 뒤 커밋하세요."; };
   const fallback=()=>{ try{ ta.hidden=false; $("#toggleJson").textContent="코드 숨기기"; ta.removeAttribute("readonly"); ta.select(); document.execCommand("copy"); ta.setAttribute("readonly","");}catch(e){} done(); };
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done,fallback); } else fallback(); }
   catch(e){ fallback(); }
 }
 </script>
+</body>
+</html>

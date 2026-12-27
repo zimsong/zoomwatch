@@ -76,7 +76,7 @@ def main():
             post("https://kapi.kakao.com/v2/api/talk/memo/default/send",
                  {"template_object": json.dumps({
                      "object_type": "text",
-                     "text": "zoomwatch 연결 테스트 ✅ 이 메시지가 보이면 알림이 정상 작동합니다.",
+                     "text": "왓치(watch) 연결 테스트 ✅ 이 메시지가 보이면 알림이 정상 작동합니다.",
                      "link": {"web_url": "https://zoommytrip.kr/", "mobile_web_url": "https://zoommytrip.kr/"},
                  }, ensure_ascii=False)},
                  headers={"Authorization": "Bearer " + tok["access_token"]},

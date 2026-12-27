@@ -112,7 +112,7 @@ def send_kakao(text):
               "카톡 '나와의 채팅'으로 보낸 값으로 GitHub Secret(KAKAO_REFRESH_TOKEN)을 교체하세요.")
         try:
             kakao_send_memo(access,
-                            "🔑 zoomwatch: 카카오 refresh_token 갱신됨\n"
+                            "🔑 왓치: 카카오 refresh_token 갱신됨\n"
                             "GitHub Secret KAKAO_REFRESH_TOKEN 을 아래 값으로 교체하세요:\n" + new_rt)
         except Exception:
             pass

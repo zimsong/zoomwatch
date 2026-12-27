@@ -279,7 +279,6 @@
   .addbtn{font:inherit;font-size:14px;font-weight:800;padding:9px 18px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;min-height:40px;white-space:nowrap}
   .addbtn:disabled{opacity:.4;cursor:default}
   .addmsg{font-size:12px;color:var(--ok);margin-top:8px;min-height:16px;font-weight:600}
-  .linkbtn{font:inherit;font-size:13px;font-weight:700;padding:9px 14px;border-radius:10px;background:var(--accent-soft);color:var(--accent);text-decoration:none;display:inline-flex;align-items:center;min-height:40px}
   .tgtcount{background:var(--tgt-soft);color:var(--tgt);font-size:12px;font-weight:800;padding:1px 10px;border-radius:20px}
   .tcard{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-bottom:8px;box-shadow:var(--shadow)}
   .tcard .tinfo{min-width:0;flex:1}
@@ -292,12 +291,6 @@
   .tcard.donetrip{opacity:.5}
   .pasttoggle{font:inherit;font-size:12.5px;font-weight:700;color:var(--muted);background:transparent;border:1px dashed var(--line);border-radius:10px;padding:9px 12px;cursor:pointer;width:100%;text-align:left;margin-top:2px}
   .pastwrap{margin-top:8px}
-  .savebox{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
-  .savehd{font-size:12.5px;color:var(--muted);margin-bottom:8px;line-height:1.55}
-  #saveJson{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--fg);padding:10px;resize:vertical}
-  .saverow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 10px}
-  .savetitle{font-size:14px;font-weight:800;margin-bottom:6px}
-  .savesub{font-size:11px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:1px 8px;border-radius:20px;margin-left:6px;white-space:nowrap}
 
   /* 날짜 상세(누르면 뜨는 창) */
   .sheetbg{position:fixed;inset:0;z-index:60;background:rgba(10,16,24,.45);display:flex;align-items:flex-end;justify-content:center}
@@ -400,7 +393,7 @@
 
   <!-- ② 타겟(여행) = 출국일+입국일을 묶어 하나의 여행으로 -->
   <section id="panel-target" hidden>
-    <div class="tripbanner" id="tripBanner" hidden></div>
+    <div class="tripbanner" id="tripBanner" hidden>이 기기에서만 바꾼 여행이 있어요. <button class="ghostbtn" id="revertTrips">되돌리기</button></div>
 
     <div id="bkWrap" hidden>
       <h2 class="sec">예약 현황 <span class="tgtcount" id="bkCount"></span></h2>
@@ -444,18 +437,6 @@
     <div class="targets">
       <h2 class="sec">여행 목록 <span class="tgtcount" id="tgtCount">0</span></h2>
       <div id="tgtList"></div>
-      <div class="savebox" id="saveBox" hidden>
-        <div class="savetitle">GitHub에 저장 <span class="savesub">모든 기기 동기화 · 알림 연결용</span></div>
-        <div class="savehd">여행을 추가/수정하면 이 기기에만 임시 저장됩니다. 아래 순서로 반영하면 모든 기기에서 똑같이 보입니다: ① 코드 복사 → ② GitHub 편집 열기 → ③ 전체 지우고 붙여넣기 → ④ 커밋.</div>
-        <div class="saverow">
-          <button class="addbtn" id="copyJson">① 저장용 코드 복사</button>
-          <a class="linkbtn" id="ghEdit" target="_blank" rel="noopener">② GitHub에서 편집 열기 ↗</a>
-          <button class="ghostbtn" id="toggleJson">코드 보기</button>
-          <button class="ghostbtn" id="revertTrips" hidden>되돌리기</button>
-        </div>
-        <textarea id="saveJson" readonly rows="5" hidden></textarea>
-        <div class="addmsg" id="saveMsg"></div>
-      </div>
     </div>
   </section>
 
@@ -768,8 +749,6 @@ function boot(){
   $("#yearTIn").onclick=e=>{ const c=e.target.closest(".mc.day:not(.past)"); if(!c)return; pickDraft("I",c.dataset.date); };
   $("#tripAdd").onclick=addTrip;
   $("#draftClear").onclick=()=>{ state.draft={out:null,in:null}; renderTargetCal(); $("#tripMsg").textContent=""; };
-  $("#copyJson").onclick=copySaveJson;
-  $("#toggleJson").onclick=()=>{ const t=$("#saveJson"); t.hidden=!t.hidden; $("#toggleJson").textContent=t.hidden?"코드 보기":"코드 숨기기"; };
   $("#revertTrips").onclick=()=>{ state.trips=state.committed.slice(); clearDraftTrips(); state.draft={out:null,in:null}; afterTripChange(); };
   $("#sheetBg").onclick=e=>{ if(e.target.id==="sheetBg") closeSheet(); };
   document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeSheet(); });
@@ -810,7 +789,7 @@ function addTrip(){
   state.trips.push({id:uid(), city:state.tCity, out:d.out||null, in:d.in||null});
   state.draft={out:null,in:null};
   saveDraftTrips();
-  msg.style.color="var(--ok)"; msg.textContent=fromCal()?"✓ 여행 추가됨. 이 기기에만 저장돼요.":"✓ 여행 추가됨. 아래 '여행 목록'의 저장용 코드를 GitHub에 반영하세요.";
+  msg.style.color="var(--ok)"; msg.textContent="✓ 여행 추가됨. 이 기기에만 저장돼요.";
   afterTripChange();
 }
 function removeTrip(id){ state.trips=state.trips.filter(t=>t.id!==id); saveDraftTrips(); afterTripChange(); }
@@ -1087,22 +1066,7 @@ function renderTargets(){
   renderSaveState();
 }
 
-function renderSaveState(){
-  const dirty=tripsDirty();
-  $("#tripBanner").hidden=!dirty;
-  if(dirty) $("#tripBanner").textContent="변경사항이 아직 GitHub에 저장되지 않았습니다. 아래 '여행 목록'의 저장용 코드를 복사해 반영하세요(안 하면 이 기기에만 남습니다).";
-  $("#saveBox").hidden=fromCal()||(state.trips.length===0 && !dirty);
-  $("#saveJson").value=JSON.stringify({trips:state.trips.map(t=>({city:t.city,out:t.out,in:t.in}))},null,2);
-  $("#ghEdit").href="https://github.com/"+REPO+"/edit/main/docs/trips.json";
-  $("#revertTrips").hidden=!dirty;
-}
-function copySaveJson(){
-  const ta=$("#saveJson"), msg=$("#saveMsg");
-  const done=()=>{ msg.style.color="var(--ok)"; msg.textContent="✓ 복사됨. 'GitHub에서 편집 열기'로 가서 전체를 지우고 붙여넣은 뒤 커밋하세요."; };
-  const fallback=()=>{ try{ ta.hidden=false; $("#toggleJson").textContent="코드 숨기기"; ta.removeAttribute("readonly"); ta.select(); document.execCommand("copy"); ta.setAttribute("readonly","");}catch(e){} done(); };
-  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(ta.value).then(done,fallback); } else fallback(); }
-  catch(e){ fallback(); }
-}
+function renderSaveState(){ $("#tripBanner").hidden=!tripsDirty(); }
 </script>
 </body>
 </html>

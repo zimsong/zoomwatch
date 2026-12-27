@@ -20,8 +20,8 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
-ITER = 2_000_000
-MIN_LEN = 14
+ITER = 10_000_000   # 휴대폰에서 비밀번호로 열 때 몇 초. 지문으로 열 때는 이 계산을 하지 않는다
+MIN_LEN = 10
 LOCK_AAD = b"watch-lock-v1"
 DATA_AAD = b"watch-private-v1"
 PAD = 4096
@@ -51,7 +51,7 @@ def weakness(password):
         return f"비밀번호가 {MIN_LEN}자보다 짧습니다"
     if p.isdigit():
         return "숫자로만 된 비밀번호입니다"
-    if len(set(p)) < 7:
+    if len(set(p)) < 6:
         return "같은 글자가 너무 많이 반복됩니다"
     return None
 

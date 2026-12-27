@@ -19,6 +19,10 @@ import sys
 from datetime import datetime
 
 from zoomwatch import source, logic, notify, board, history, trips_alert, daily_new, guard, direct, direct_alert, compare
+try:
+    from zoomwatch import vault
+except ImportError:      # cryptography가 없는 환경에서는 잠금 자료를 쓰지 않는다
+    vault = None
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 WATCHLIST_PATH = os.path.join(ROOT, "config", "watchlist.json")
@@ -28,6 +32,7 @@ SEEN_BOARD_PATH = os.path.join(ROOT, "state", "seen_board.json")
 HISTORY_EVENTS_PATH = os.path.join(ROOT, "history", "events.jsonl")
 TRIPS_PATH = os.path.join(ROOT, "docs", "trips.json")
 TRIPS_SEEN_PATH = os.path.join(ROOT, "state", "trips_seen.json")
+PRIVATE_SEEN_PATH = os.path.join(ROOT, "state", "trips_seen.enc.json")
 DAILY_NEW_PATH = os.path.join(ROOT, "state", "daily_new.json")
 GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
 DIRECT_PATH = os.path.join(ROOT, "docs", "direct.json")
@@ -76,7 +81,12 @@ def main():
         print("::warning:: NOTIFY_PROVIDER가 비어 있어 알림을 보내지 않고 로그에만 출력합니다.")
 
     # 감시 도시와 여행 도시는 자료가 오래 끊겨도 이전 좌석을 계속 유지한다
-    trips = trips_alert.load_trips(TRIPS_PATH)
+    private, keys = None, None
+    try:
+        private, keys = vault.load_private() if vault else (None, None)
+    except Exception as e:
+        print(f"::warning:: 잠금 자료를 열지 못함: {type(e).__name__}")
+    trips = [] if private else trips_alert.load_trips(TRIPS_PATH)
     watched = {w["city_contains"] for w in enabled if w.get("city_contains")}
     watched |= {t["city"] for t in trips if t.get("city")}
 
@@ -146,7 +156,17 @@ def main():
     # 타겟 여행 알림: trips.json의 여행 날짜에 좌석이 새로 뜨면 알림
     if bd is not None:
         try:
-            if trips:
+            if private:                     # 여행 날짜와 이름은 로그에 찍지 않는다
+                points = trips_alert.watch_points(private, now.strftime("%Y-%m-%d"))
+                p_alerts, p_state = trips_alert.check_private(points, bd, vault.load_sealed(keys, PRIVATE_SEEN_PATH, {}))
+                pmsg = trips_alert.format_private(p_alerts)
+                if pmsg and not os.environ.get("NOTIFY_PROVIDER"):   # 보낼 곳이 없으면 로그에 찍히므로 상태도 남기지 않고 넘긴다
+                    raise RuntimeError("NOTIFY_PROVIDER 없음")
+                if pmsg:
+                    notify.notify(pmsg)
+                vault.save_sealed(keys, PRIVATE_SEEN_PATH, p_state)
+                print(f"내 여행: 대기 구간 확인 완료, 알림 {'보냄' if pmsg else '없음'}")
+            elif trips:
                 t_alerts, _ = trips_alert.check(trips, bd, TRIPS_SEEN_PATH)
                 tmsg = trips_alert.format_msg(t_alerts)
                 if tmsg:
@@ -162,7 +182,7 @@ def main():
             else:
                 print("타겟 여행 없음(docs/trips.json 비어있음)")
         except Exception as e:
-            print(f"::warning:: 타겟 알림 처리 실패: {type(e).__name__}: {e}")
+            print(f"::warning:: 타겟 알림 처리 실패: {type(e).__name__}" + ("" if private else f": {e}"))
 
     # 직접 수집 자료에 새로 뜬 프레스티지 좌석: 모든 날짜
     try:

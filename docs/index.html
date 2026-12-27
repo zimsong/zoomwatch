@@ -486,7 +486,7 @@ const HOLIDAYS={
   "2027-12-25":"성탄절","2027-12-27":"대체공휴일(성탄절)",
   "2028-01-01":"신정","2028-01-26":"설날 연휴","2028-01-27":"설날","2028-01-28":"설날 연휴"
 };
-const HORIZON_DAYS=360; // 가장 먼 오픈 출발일 = 오늘+이 값. 관측값(2026-11-06 기준 2027-11-01)에 맞춰 360. 틀리면 이 숫자만 조정.
+const HORIZON_DAYS=361; // 가장 먼 오픈 출발일 = 오늘+이 값. 2026년 11~12월 관측값이 361~363일. 틀리면 이 숫자만 조정.
 // 사이트 상위 메뉴. 큰 사이트로 확장할 때 여기에 메뉴만 추가하면 이름 옆에 붙음.
 const MENUS=[
   {id:"mileage", label:"마일리지 항공권", active:true},
@@ -501,14 +501,15 @@ let TGTRANGE={};        // 여행 기간 전체: city -> Set(date)
 let TGT_OUT=new Set();  // 가는 날(출발) 끝점: "city|date" (방향 무관, 양쪽 달력 공통)
 let TGT_IN=new Set();   // 오는 날(도착) 끝점: "city|date"
 function uid(){ return "t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
-function withIds(arr){ return (Array.isArray(arr)?arr:[]).map(t=>({id:t.id||uid(), city:t.city, out:t.out||null, in:t.in||null})); }
+function withIds(arr){ return (Array.isArray(arr)?arr:[]).map(t=>({id:t.id||uid(), city:t.city, out:t.out||null, in:t.in||null, ...(t.code?{code:t.code}:{})})); }
 function norm(arr){ return JSON.stringify((Array.isArray(arr)?arr:[]).map(t=>({city:t.city, out:t.out||null, in:t.in||null}))); }
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 function loadDraftTrips(){ try{ return JSON.parse(lsGet("zw_trips")); }catch(e){ return null; } }
-function saveDraftTrips(){ lsSet("zw_trips",JSON.stringify(state.trips)); }
+const fromCal=()=>!!(PRIV&&PRIV.trips);   // 여행 목록이 구글 캘린더에서 온 잠금 자료일 때. 이 기기에서 더한 여행은 따로 둔다
+function saveDraftTrips(){ if(fromCal()) lsSet("zw_extra",JSON.stringify(state.trips.filter(t=>!t.code))); else lsSet("zw_trips",JSON.stringify(state.trips)); }
 function clearDraftTrips(){ try{ localStorage.removeItem("zw_trips"); }catch(e){} }
-function tripsDirty(){ return norm(state.trips)!==norm(state.committed); }
+function tripsDirty(){ return !fromCal()&&norm(state.trips)!==norm(state.committed); }
 function eachDate(a,b,cb){ let s=a,e=b; if(s>e){const t=s;s=e;e=t;} let d=new Date(s+"T00:00:00Z"); const end=new Date(e+"T00:00:00Z"); while(d<=end){ cb(d.toISOString().slice(0,10)); d.setUTCDate(d.getUTCDate()+1); } }
 // 날짜는 모두 한국시간 기준(좌석 자료가 한국시간 기준이라서)
 function kstDate(addDays){ const d=new Date(Date.now()+9*3600e3); if(addDays) d.setUTCDate(d.getUTCDate()+addDays); return d.toISOString().slice(0,10); }
@@ -538,9 +539,14 @@ function loadBoard(){
   document.body.classList.remove("locked"); $("#lock").hidden=true;
   fetch("data.json"+_bust,{cache:"no-store"}).then(r=>r.json()).then(d=>{
     DB=d;
+    if(fromCal()) return {trips:PRIV.trips};
     return fetch("trips.json"+_bust,{cache:"no-store"}).then(r=>r.ok?r.json():{trips:[]}).catch(()=>({trips:[]}));
   }).then(j=>{
     state.committed=withIds(j&&j.trips);
+    if(fromCal()){
+      let extra=[]; try{ extra=JSON.parse(lsGet("zw_extra"))||[]; }catch(e){}
+      state.trips=state.committed.concat(withIds(extra)); return boot();
+    }
     const draft=loadDraftTrips();
     if(draft && norm(draft)!==norm(state.committed)){ state.trips=withIds(draft); }
     else { state.trips=state.committed.slice(); clearDraftTrips(); }
@@ -804,7 +810,7 @@ function addTrip(){
   state.trips.push({id:uid(), city:state.tCity, out:d.out||null, in:d.in||null});
   state.draft={out:null,in:null};
   saveDraftTrips();
-  msg.style.color="var(--ok)"; msg.textContent="✓ 여행 추가됨. 아래 '여행 목록'의 저장용 코드를 GitHub에 반영하세요.";
+  msg.style.color="var(--ok)"; msg.textContent=fromCal()?"✓ 여행 추가됨. 이 기기에만 저장돼요.":"✓ 여행 추가됨. 아래 '여행 목록'의 저장용 코드를 GitHub에 반영하세요.";
   afterTripChange();
 }
 function removeTrip(id){ state.trips=state.trips.filter(t=>t.id!==id); saveDraftTrips(); afterTripChange(); }
@@ -962,6 +968,19 @@ function legStatus(city,dir,date){
   return {cls:"no",text:"없음",hit:false};
 }
 function legPill(city,dir,date){ const s=legStatus(city,dir,date); return `<span class="pill ${s.cls}">${s.text}</span>`; }
+// 여행 한 구간의 예약 상태(잠금 자료가 있을 때): 모두 확정이면 좌석 상태는 볼 필요가 없다
+function legBooked(t,dir){
+  if(!t.code||!PRIV) return null;
+  const fs=(PRIV.flights||[]).filter(f=>f.code===t.code+(dir==="O"?"-가":"-오")); if(!fs.length) return null;
+  const ok=new Set(), wait=new Set(); fs.forEach(f=>(f.people||[]).forEach(p=>(p.status==="waitlist"?wait:ok).add(p.name))); ok.forEach(n=>wait.delete(n));
+  return {ok:ok.size,wait:wait.size};
+}
+function legState(t,dir,date){
+  const b=legBooked(t,dir), s=legStatus(t.city,dir,date);
+  if(!b||(!b.ok&&!b.wait)) return {pills:cityObj(t.city)?`<span class="pill ${s.cls}">${s.text}</span>`:'<span class="pill wait">예약 확인 전</span>',hit:s.hit};
+  if(!b.wait) return {pills:'<span class="pill yes">확정</span>',hit:false};
+  return {pills:`${b.ok?`<span class="pill yes">확정 ${b.ok}명</span>`:""}<span class="pill upgp">대기 ${b.wait}명</span><span class="pill ${s.cls}">${s.text==="없음"?"좌석 없음":s.text}</span>`,hit:s.hit};
+}
 function ddText(t){ const d=t.out||t.in, n=daysUntil(d); return n>0?`D-${n}`:(n===0?"오늘":"여행 중"); }
 function tripSort(a,b){ return (a.out||a.in||"").localeCompare(b.out||b.in||"")||a.city.localeCompare(b.city); }
 function renderTripStrip(){
@@ -969,11 +988,11 @@ function renderTripStrip(){
   $("#tripStripWrap").hidden=!act.length;
   const n=$("#tabTripN"); n.hidden=!act.length; n.textContent=act.length;
   $("#tripStrip").innerHTML=act.map(t=>{
-    const so=t.out&&legStatus(t.city,"O",t.out), si=t.in&&legStatus(t.city,"I",t.in);
+    const so=t.out&&legState(t,"O",t.out), si=t.in&&legState(t,"I",t.in);
     const hit=(so&&so.hit)||(si&&si.hit);
     return `<button class="tsum${hit?" hit":""}" data-city="${t.city}"><span class="th"><span class="tc">${t.city}</span><span class="dd">${ddText(t)}</span></span>`+
-      (t.out?`<span class="tl">${plane("out")}<span class="d">${fmtShort(t.out)}</span><span class="pill ${so.cls}">${so.text}</span></span>`:"")+
-      (t.in?`<span class="tl">${plane("in")}<span class="d">${fmtShort(t.in)}</span><span class="pill ${si.cls}">${si.text}</span></span>`:"")+`</button>`;
+      (t.out?`<span class="tl">${plane("out")}<span class="d">${fmtShort(t.out)}</span>${so.pills}</span>`:"")+
+      (t.in?`<span class="tl">${plane("in")}<span class="d">${fmtShort(t.in)}</span>${si.pills}</span>`:"")+`</button>`;
   }).join("");
 }
 
@@ -1042,12 +1061,12 @@ function renderBookings(){
 // 내 여행 목록
 function tripCard(t,dim){
   const legs=[];
-  if(t.out) legs.push(`<span class="leg">${plane("out")}${fmtDate(t.out)}${dim?"":legPill(t.city,"O",t.out)}</span>`);
-  if(t.in) legs.push(`<span class="leg">${plane("in")}${fmtDate(t.in)}${dim?"":legPill(t.city,"I",t.in)}</span>`);
-  const both=!dim&&t.out&&t.in&&legStatus(t.city,"O",t.out).hit&&legStatus(t.city,"I",t.in).hit;
-  return `<div class="tcard${dim?" donetrip":""}"><div class="tinfo"><div class="tdate">${t.city}${dim?"":`<span class="dd">${ddText(t)}</span>`}</div><div class="legs">${legs.join("")}</div></div>`+
+  if(t.out) legs.push(`<span class="leg">${plane("out")}${fmtDate(t.out)}${dim?"":legState(t,"O",t.out).pills}</span>`);
+  if(t.in) legs.push(`<span class="leg">${plane("in")}${fmtDate(t.in)}${dim?"":legState(t,"I",t.in).pills}</span>`);
+  const both=!dim&&!t.code&&t.out&&t.in&&legStatus(t.city,"O",t.out).hit&&legStatus(t.city,"I",t.in).hit;
+  return `<div class="tcard${dim?" donetrip":""}"><div class="tinfo"><div class="tdate">${t.code?`<span class="bkc">${esc(t.code)}</span> `:""}${t.city}${dim?"":`<span class="dd">${ddText(t)}</span>`}</div><div class="legs">${legs.join("")}</div></div>`+
     (both?`<span class="pill both">둘 다 가능</span>`:"")+
-    `<button class="del" data-id="${t.id}" aria-label="삭제">×</button></div>`;
+    `${t.code?"":`<button class="del" data-id="${t.id}" aria-label="삭제">×</button>`}</div>`;
 }
 function renderTargets(){
   refreshTgt();
@@ -1072,7 +1091,7 @@ function renderSaveState(){
   const dirty=tripsDirty();
   $("#tripBanner").hidden=!dirty;
   if(dirty) $("#tripBanner").textContent="변경사항이 아직 GitHub에 저장되지 않았습니다. 아래 '여행 목록'의 저장용 코드를 복사해 반영하세요(안 하면 이 기기에만 남습니다).";
-  $("#saveBox").hidden=(state.trips.length===0 && !dirty);
+  $("#saveBox").hidden=fromCal()||(state.trips.length===0 && !dirty);
   $("#saveJson").value=JSON.stringify({trips:state.trips.map(t=>({city:t.city,out:t.out,in:t.in}))},null,2);
   $("#ghEdit").href="https://github.com/"+REPO+"/edit/main/docs/trips.json";
   $("#revertTrips").hidden=!dirty;

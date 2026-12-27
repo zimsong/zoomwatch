@@ -117,6 +117,35 @@ def _write(path, obj):
         f.write("\n")
 
 
+def load_private():
+    """BOARD_PASSWORD로 잠긴 자료를 연다. 준비되지 않았으면 (None, None). 내용은 로그에 찍지 않는다."""
+    pw = os.environ.get("BOARD_PASSWORD", "")
+    if not clean(pw) or not os.path.exists(LOCK_PATH) or not os.path.exists(DATA_PATH):
+        return None, None
+    with open(LOCK_PATH, encoding="utf-8") as f:
+        lock = json.load(f)
+    priv = open_lock(lock, pw)
+    if priv is None:
+        raise ValueError("BOARD_PASSWORD가 지금 잠금과 맞지 않습니다")
+    with open(DATA_PATH, encoding="utf-8") as f:
+        return unseal(priv, json.load(f)), (lock, priv)
+
+
+def load_sealed(keys, path, default):
+    if not os.path.exists(path):
+        return default
+    with open(path, encoding="utf-8") as f:
+        return unseal(keys[1], json.load(f))
+
+
+def save_sealed(keys, path, obj):
+    """내용이 그대로면 파일을 건드리지 않는다(잠글 때마다 값이 달라져 매번 커밋되는 것을 막음)."""
+    if os.path.exists(path) and load_sealed(keys, path, None) == obj:
+        return False
+    _write(path, seal(keys[0], obj))
+    return True
+
+
 def init(replace=False):
     """GitHub 실행용: BOARD_PASSWORD로 lock.json을 만든다. 비밀번호에 대해서는 결과만 말한다."""
     pw = os.environ.get("BOARD_PASSWORD", "")

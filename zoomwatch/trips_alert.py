@@ -85,3 +85,56 @@ def format_msg(alerts):
         lines.append(f"• {city} {leg} {date} 프레스티지 ○")
     lines.append("→ 대한항공 앱/홈페이지에서 예약")
     return "\n".join(lines)
+
+
+# ---- 잠금 자료(이름·예약)를 쓰는 알림: 아직 확정되지 않은 구간만 P와 U를 함께 본다 ----
+KIND = {"B": "프레스티지", "U": "좌석승급"}
+
+
+def watch_points(private, today):
+    """확정되지 않은 구간 [(도시, 방향, 날짜, 코드, 대기 이름들)]. 모두 발권된 구간은 넣지 않는다."""
+    pts = {}
+    for f in private.get("flights", []):
+        people = f.get("people") or []
+        waiting = [p["name"] for p in people if p.get("status") == "waitlist"]
+        if f["date"] < today or (people and not waiting):
+            continue
+        out = f["code"].endswith("가")
+        key = (f["to"] if out else f["from"], "O" if out else "I", f["date"])
+        code, names = pts.setdefault(key, (f["code"][:3], []))
+        names.extend(n for n in waiting if n not in names)
+    return [(*k, *v) for k, v in sorted(pts.items(), key=lambda x: x[0][2])]
+
+
+def check_private(points, board_data, prev):
+    """새로 뜬 (지점, 종류, 출발 시각) 목록과 새 상태. 처음 보는 지점에 이미 자리가 있으면 그것도 알린다."""
+    stale = {c.get("city") for c in board_data.get("cities", []) if c.get("stale")}
+    seats = {}
+    for c in board_data.get("cities", []):
+        for x in c.get("seats", []):
+            tag = x[4] if len(x) >= 5 else "B"
+            if tag in KIND:
+                seats["|".join((c["city"], x[1], x[0], tag))] = x[2] or ""
+    alerts, cur = [], {}
+    for p in points:
+        for tag in KIND:
+            key = "|".join((*p[:3], tag))
+            if p[0] in stale:
+                if key in prev:
+                    cur[key] = prev[key]
+                continue
+            cur[key] = key in seats
+            if cur[key] and not prev.get(key):
+                alerts.append((p, tag, seats[key]))
+    return alerts, cur
+
+
+def format_private(alerts):
+    if not alerts:
+        return None
+    lines = ["🎯 대기 중인 여행 날짜에 좌석이 떴어요"]
+    for (city, direction, date, code, names), tag, dep in alerts:
+        leg = f"인천→{city}" if direction == "O" else f"{city}→인천"
+        lines.append(f"• {code} {date} {leg} {KIND[tag]}{' ' + dep + ' 출발' if dep else ''}" + (f" (대기: {', '.join(names)})" if names else ""))
+    lines.append("예약 전에 대한항공에서 자리를 다시 확인해 주세요")
+    return "\n".join(lines)

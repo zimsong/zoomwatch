@@ -10,6 +10,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1a222c" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="application-name" content="왓치">
+<meta name="apple-mobile-web-app-title" content="왓치">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d6fd6'/%3E%3Cstop offset='1' stop-color='%237a4ad6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='7.5' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3Cpath d='M16 11.5V16l3 2' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   /* 왓치(watch) — 대한항공 마일리지 좌석 보드.
@@ -65,6 +71,8 @@
   .lock .show{display:flex;align-items:center;gap:7px;justify-content:center;font-size:13px;color:var(--muted);min-height:32px}
   .lockbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0;font-size:12.5px;color:var(--muted)}
   .lockbar .ghostbtn{min-height:36px}
+  .lastbar{background:var(--new-soft);color:var(--new);font-size:12.5px;font-weight:700;padding:9px 0;border-bottom:1px solid var(--line)}
+  .lastbar .ghostbtn{margin-left:8px;padding:5px 11px}
 
   /* 예약 현황 */
   .bk{padding:11px 0;border-top:1px solid var(--line)}
@@ -343,6 +351,7 @@
     </div>
   </div>
 </header>
+<div class="lastbar" id="lastBar" role="status" hidden><div class="wrap"><span id="lastMsg"></span><button class="ghostbtn" id="lastRetry">다시 받기</button></div></div>
 
 <section class="lock" id="lock" hidden aria-labelledby="lockTitle">
   <div class="brandmark"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="7.2" width="8" height="5.6" rx="1.4" fill="#fff"/><path d="M5.6 7.2V5.6a2.4 2.4 0 0 1 4.8 0v1.6" fill="none" stroke="#fff" stroke-width="1.4"/></svg></div>
@@ -440,7 +449,7 @@
     </div>
   </section>
 
-  <div class="lockbar" id="lockBar" hidden><button class="ghostbtn" id="fingerOn" hidden>이 휴대폰에서 지문으로 열기</button><button class="ghostbtn" id="lockNow">잠그기</button><span id="lockBarMsg" role="status"></span></div>
+  <div class="lockbar" id="lockBar" hidden><button class="ghostbtn" id="fingerOn" hidden>이 휴대폰에서 지문으로 열기</button><button class="ghostbtn" id="installApp" hidden>앱으로 설치</button><button class="ghostbtn" id="reloadApp" hidden>새로고침</button><button class="ghostbtn" id="lockNow">잠그기</button><span id="lockBarMsg" role="status"></span></div>
   <p class="foot" id="foot" hidden>
     <b>왓치(watch)</b> · 개인/가족용 대한항공 마일리지 좌석 보드 · 매일 자동 갱신.<br>
     편도 프레스티지(비즈) 1인 공제 <b>62,500마일</b>(평수기)·성수기 92,500·세금 별도.<br>
@@ -515,10 +524,15 @@ function refreshTgt(){
 }
 
 const _bust="?v="+Date.now();
+// 연결이 안 되면 앱(sw.js)이 마지막에 받아 둔 파일을 주고 그 시각을 알려 준다. 그때만 '마지막 자료'라고 표시한다
+function noteLast(r){
+  const t=r&&r.headers&&r.headers.get("x-watch-last"); if(!t) return r;
+  $("#lastMsg").textContent="인터넷에 연결되지 않아 마지막으로 받은 자료를 보여 드려요"+(isNaN(new Date(t))?"":" ("+fmtUpd(t).slice(5)+"에 받음)"); $("#lastBar").hidden=false; return r;
+}
 let PRIV=null;          // 잠금을 푼 뒤에만 채워지는 자료(이름·예약 요약)
 function loadBoard(){
   document.body.classList.remove("locked"); $("#lock").hidden=true;
-  fetch("data.json"+_bust,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+  fetch("data.json"+_bust,{cache:"no-store"}).then(noteLast).then(r=>r.json()).then(d=>{
     DB=d;
     if(fromCal()) return {trips:PRIV.trips};
     return fetch("trips.json"+_bust,{cache:"no-store"}).then(r=>r.ok?r.json():{trips:[]}).catch(()=>({trips:[]}));
@@ -538,7 +552,7 @@ function loadBoard(){
 // ---- 잠금 ----
 const OPEN_KEY="watch_open", FINGER_KEY="watch_finger", IDLE_MS=30*60e3;
 let LOCK=null, KEY=null;
-function getJson(name){ return fetch(name+_bust,{cache:"no-store"}).then(r=>{ if(r.status===404) return null; if(!r.ok) throw new Error(r.status); return r.json(); }); }
+function getJson(name){ return fetch(name+_bust,{cache:"no-store"}).then(noteLast).then(r=>{ if(r.status===404) return null; if(!r.ok) throw new Error(r.status); return r.json(); }); }
 function ssGet(){ try{ return JSON.parse(sessionStorage.getItem(OPEN_KEY)); }catch(e){ return null; } }
 function ssSet(){ try{ sessionStorage.setItem(OPEN_KEY,JSON.stringify({k:WatchVault.b64(KEY),pub:LOCK.pub,t:Date.now()})); }catch(e){} }
 function ssDel(){ try{ sessionStorage.removeItem(OPEN_KEY); }catch(e){} }
@@ -587,6 +601,30 @@ document.addEventListener("visibilitychange",()=>{   // 30분 넘게 안 쓴 화
   if(!KEY) return;
   if(document.hidden) ssSet(); else { const s=ssGet(); if(!s||Date.now()-s.t>IDLE_MS) relock(); }
 });
+
+// ---- 앱(홈 화면 설치) ----
+const APP=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{});
+function refreshPage(){ if(KEY) ssSet(); location.reload(); }
+let INSTALL=null;
+addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); INSTALL=e; $("#installApp").hidden=false; });
+addEventListener("appinstalled",()=>{ INSTALL=null; $("#installApp").hidden=true; });
+$("#installApp").onclick=async()=>{ if(!INSTALL) return; INSTALL.prompt(); await INSTALL.userChoice; INSTALL=null; $("#installApp").hidden=true; };
+$("#reloadApp").hidden=!APP; $("#reloadApp").onclick=refreshPage;
+$("#lastRetry").onclick=refreshPage;
+addEventListener("online",()=>{ if(!$("#lastBar").hidden&&!$("#pw").value) refreshPage(); });
+// 켜 둔 채 다시 돌아왔을 때 새 화면이나 새 자료가 올라와 있으면 바로 새로 받는다
+let VER=null, checkedAt=Date.now();
+const version=()=>Promise.all(["./","data.json","private.enc.json"].map(n=>fetch(n+"?h="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>r.ok?(r.headers.get("last-modified")||r.headers.get("etag")||""):"")))
+  .then(a=>a.join("|")).catch(()=>null);
+version().then(v=>{ VER=v; });
+async function checkNew(gap){
+  if(document.hidden||Date.now()-checkedAt<gap||(LOCK&&!KEY)||!$("#sheetBg").hidden||state.draft.out||state.draft.in) return;
+  checkedAt=Date.now(); const v=await version();
+  if(v&&VER&&v!==VER) refreshPage(); else if(v&&!VER) VER=v;
+}
+document.addEventListener("visibilitychange",()=>checkNew(60e3));
+setInterval(()=>checkNew(10*60e3),60e3);
 getJson("lock.json").then(l=>{ LOCK=l; if(l) return startLock(); loadBoard(); })   // 잠금 파일을 만들기 전에는 예전처럼 열린다
   .catch(()=>{ $("#lock").hidden=false; lockSay("잠금 정보를 불러오지 못했어요. 새로고침해 주세요."); });
 

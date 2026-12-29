@@ -10,11 +10,11 @@
 },
 {
 "collected": "2026-12-29T01:56+09:00",
-"zoom_updated": "2026-12-29T15:58+09:00",
+"zoom_updated": "2026-12-29T21:47+09:00",
 "city": "밴쿠버",
-"rate": 1.0,
-"both": 690,
-"only_direct": 0,
-"only_zoom": 0
+"rate": 0.9841,
+"both": 682,
+"only_direct": 8,
+"only_zoom": 3
 }
 ]

@@ -89,6 +89,8 @@ def run(watches, records, prev_snapshot):
         if not w.get("enabled", True):
             continue
         mode = w.get("notify", "new")
+        if mode == "off":      # 자료와 기준은 계속 모으고 알림만 끈다
+            continue
         for rec in records:
             if not matches(rec, w):
                 continue

@@ -9,7 +9,7 @@
 """
 from datetime import datetime, timedelta
 
-from . import board, direct, guard
+from . import board, direct, guard, notify
 
 REPEAT_HOURS = 48       # 이 안에 다른 쪽에서 이미 알린 좌석은 다시 알리지 않는다
 DIRS = ("O", "I")
@@ -56,7 +56,7 @@ def check(direct_path, seen, now=None):
                     # 직전 수집에서 빠졌던 날짜는 새로 뜬 것인지 알 수 없어 알리지 않는다
                     if x in pcover or x > last:
                         times = [f[1] for f in r[k][x] if "P" in f[2]]
-                        new.append((city, k, x, min(times)))
+                        new.append((city, k, x, ", ".join(sorted(set(times)))))
                 have = have | (phave - cover)
                 cover = cover | pcover
             days[k], seats[k] = sorted(cover), sorted(have)
@@ -108,12 +108,5 @@ def drop_sent_records(alerts, log, now):
             or not any(sent_elsewhere(log, "zoom", key, now) for key in leg_keys(a["rec"]))]
 
 
-def format_msg(rows, max_lines=20):
-    if not rows:
-        return None
-    lines = [f"[마일리지 좌석 {len(rows)}건] 대한항공 조회 기준"]
-    for city, k, date, tm in rows[:max_lines]:
-        lines.append(f"🆕 {city} 프레스티지 {'가는편' if k == 'O' else '오는편'} {date} {tm}")
-    if len(rows) > max_lines:
-        lines.append(f"…외 {len(rows) - max_lines}건")
-    return "\n".join(lines)
+def format_msg(rows):
+    return notify.format_seats([(*r, "프레스티지") for r in rows], "대한항공 조회")

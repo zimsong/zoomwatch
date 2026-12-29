@@ -174,4 +174,6 @@ ZOOMWATCH_BASE=./_testfixture/data NOTIFY_PROVIDER=console python3 main.py
 - zoommytrip 자료에 감시 구간(`config/watchlist.json`)의 새 좌석이 떴을 때
 - 대한항공 직접 수집 자료에 새 P 좌석이 떴을 때(모든 날짜, `zoomwatch/direct_alert.py`)
 
+알림은 편도 좌석만 가는편·오는편으로 나눠 날짜순으로 모두 적는다. 왕복 조합은 `notify: off` 라서 보내지 않는다.
+
 같은 좌석은 48시간 안에 다른 쪽에서 이미 알렸으면 다시 알리지 않는다.

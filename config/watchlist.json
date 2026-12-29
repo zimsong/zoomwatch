@@ -14,7 +14,7 @@
     "dep_dates": "콕 집은 날짜들 (예: 특정 여행일). 있으면 이 날짜만. 비우면 dep_from~dep_to 사용",
     "require_out_seat": "해당 좌석(가는편/편도 본인 등급)이 'O'여야 알림",
     "require_ret_seat": "왕복 오는편 좌석까지 'O'여야 알림 (왕복 전용)",
-    "notify": "new(어제 없던 신규 좌석만) | all(조건 맞으면 매번)"
+    "notify": "new(어제 없던 신규 좌석만) | all(조건 맞으면 매번) | off(자료만 모으고 알리지 않음)"
   },
   "watches": [
     {
@@ -31,7 +31,7 @@
       "dep_dates": [],
       "require_out_seat": true,
       "require_ret_seat": false,
-      "notify": "new"
+      "notify": "off"
     },
     {
       "name": "인천-밴쿠버 비즈 편도 (가는편)",

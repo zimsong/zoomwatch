@@ -94588,3 +94588,8 @@
 {"ts": "2026-12-29T21:47+09:00", "event": "disappear", "cont": "북미", "city": "시애틀", "dir": "O", "date": "2027-01-09", "dep_time": "21:20", "tag": "U"}
 {"ts": "2026-12-29T21:47+09:00", "event": "disappear", "cont": "북미", "city": "시애틀", "dir": "O", "date": "2027-05-25", "dep_time": "21:00", "tag": "U"}
 {"ts": "2026-12-29T21:47+09:00", "event": "disappear", "cont": "북미", "city": "시애틀", "dir": "O", "date": "2027-07-31", "dep_time": "16:40", "tag": "U"}
+{"ts": "2026-12-30T00:54+09:00", "event": "disappear", "cont": "북미", "city": "밴쿠버", "dir": "I", "date": "2026-12-29", "dep_time": "01:10", "tag": "B"}
+{"ts": "2026-12-30T00:54+09:00", "event": "disappear", "cont": "북미", "city": "밴쿠버", "dir": "I", "date": "2026-12-29", "dep_time": "01:10", "tag": "E"}
+{"ts": "2026-12-30T00:54+09:00", "event": "disappear", "cont": "북미", "city": "밴쿠버", "dir": "I", "date": "2026-12-29", "dep_time": "01:10", "tag": "U"}
+{"ts": "2026-12-30T00:54+09:00", "event": "disappear", "cont": "북미", "city": "밴쿠버", "dir": "O", "date": "2026-12-29", "dep_time": "18:15", "tag": "E"}
+{"ts": "2026-12-30T00:54+09:00", "event": "disappear", "cont": "북미", "city": "밴쿠버", "dir": "O", "date": "2026-12-29", "dep_time": "18:15", "tag": "U"}

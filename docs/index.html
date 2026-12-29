@@ -116,15 +116,18 @@
   .upd{margin-left:auto;display:flex;align-items:center;gap:9px;min-width:0;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
   .srcs{display:grid;grid-template-columns:auto auto;gap:0 7px;line-height:1.45}
   .srcs b{color:var(--ok);font-variant-numeric:tabular-nums}
+  .srcs i{font-style:normal}
   .srcs b.old,.srcs b.none{color:var(--new)}
   .srcbtn{font:inherit;font-size:12px;font-weight:800;color:var(--accent);background:var(--accent-soft);border:0;border-radius:10px;min-height:36px;padding:0 11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;flex:none}
   .srcbtn svg{width:15px;height:15px}
+  .srcbtn.check{background:var(--accent);color:#fff}
   .tabs{display:flex;gap:2px;margin-top:6px}
   .tab{font:inherit;font-size:14px;font-weight:700;padding:9px 14px 10px;border:0;border-bottom:2.5px solid transparent;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
   .tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
   .tab .n{font-size:11px;font-weight:800;background:var(--line);color:var(--muted);border-radius:20px;padding:1px 7px;margin-left:4px}
   .tab[aria-selected="true"] .n{background:var(--accent-soft);color:var(--accent)}
-  @media(max-width:520px){ .mainnav{display:none} .sitebar{gap:8px} .upd{gap:7px;font-size:11px} .srcs{gap:0 5px} .srcbtn{padding:0 10px} .srcbtn span{display:none} }
+  @media(max-width:520px){ .mainnav{display:none} .sitebar{gap:8px} .upd{gap:7px;font-size:11px} .srcs{gap:0 5px} .srcbtn{padding:0 10px} .srcbtn span{display:none} .srcbtn.check{padding:0 9px} }
+  @media(max-width:430px){ .brand small,.srcs i{display:none} }
   @media(max-width:350px){ .brand small{display:none} }
   @media(max-width:520px){ .tab{flex:1 1 auto;padding-inline:4px} }
 
@@ -343,6 +346,11 @@
   .srcst{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;color:var(--ok);background:var(--ok-soft)}
   .srcst.old,.srcst.none{color:var(--new);background:var(--new-soft)}
   .srcgo{display:flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:13.5px;font-weight:800;text-decoration:none;padding:0 10px;text-align:center}
+  .srcgo.go{background:var(--accent);color:#fff;min-height:48px;font-size:15px}
+  .askmsg{margin:9px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5;text-align:center;word-break:keep-all}
+  .askmsg b{color:var(--fg)}
+  .steps{margin:14px 0 4px;padding-left:20px;font-size:14px;line-height:1.6;word-break:keep-all}
+  .steps li+li{margin-top:5px}
   .sheet .ext{display:block;text-align:center;margin-top:12px;font-size:12.5px;font-weight:700;color:var(--accent);text-decoration:none}
 </style>
 </head>
@@ -473,8 +481,9 @@
     <div class="card" id="cpNow"></div>
     <div class="card">
       <div class="drafthd">새로 비교하기</div>
-      <div class="draftsub">비교는 클로드 채팅에서 해요. 채팅을 열고 <b>'현황 보자'</b>라고 적으면 대한항공 로그인 화면이 채팅에 떠요. 로그인해 주시면 예약을 읽어서 결과를 여기에 올려 드려요.</div>
-      <a class="srcgo" href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">클로드 채팅 열기 ↗</a>
+      <div class="draftsub">비교는 클로드 채팅에서 해요. 버튼을 누르면 <b>'더블체크하자'</b>가 복사되고 채팅이 열려요. 붙여넣어 보내 주시면 대한항공 로그인 화면이 채팅에 떠요. 로그인해 주시면 예약을 읽어서 결과를 여기에 올려 드려요.</div>
+      <a class="srcgo" data-ask href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">복사하고 채팅 열기 ↗</a>
+      <p class="askmsg" role="status">이 버튼만으로는 대한항공 로그인이 시작되지 않아요.</p>
     </div>
   </section>
 
@@ -754,11 +763,32 @@ function srcInfo(){
   return {zoom:{...one(z.data||DB.updated),site:z.data,fetched:z.fetched||DB.updated}, direct:{...one(direct),used:(DB.direct&&DB.direct.cities)||[]}};
 }
 function renderSources(){
-  const s=srcInfo(), cell=x=>`<b class="${x.cls}">${x.time?x.time.slice(5)+(x.cls==="old"?" 오래됨":""):x.label}</b>`;
+  const s=srcInfo(), cell=x=>`<b class="${x.cls}">${x.time?x.time.slice(5)+(x.cls==="old"?"<i> 오래됨</i>":""):x.label}</b>`;
   $("#upd").innerHTML=`<span class="srcs"><span>대한항공</span>${cell(s.direct)}<span>줌마이트립</span>${cell(s.zoom)}</span>`+
+    `<button class="srcbtn check" id="checkBtn" aria-haspopup="dialog"${PRIV?"":" hidden"}>더블체크</button>`+
     `<button class="srcbtn" id="srcBtn" aria-label="자료 출처와 수동 수집"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg><span>수집</span></button>`;
-  $("#srcBtn").onclick=openSources;
+  $("#srcBtn").onclick=openSources; $("#checkBtn").onclick=openCheck;
 }
+// 더블체크: 로그인은 클로드 채팅에서만 시작된다. 여기서는 보낼 말을 복사해 두고 채팅을 열어 주기만 한다.
+const ASK="더블체크하자";
+function openCheck(){
+  const at=PRIV&&(PRIV.compare&&PRIV.compare.at||PRIV.checked);
+  $("#sheet").innerHTML=`<div class="sh"><div><div class="sdate" id="sheetDate">더블체크</div><div class="sroute">${at?`마지막 확인 ${fmtUpd(at)}`:"대한항공 계정의 예약과 좌석을 다시 읽어요"}</div></div><button class="x" id="sheetX" aria-label="닫기">×</button></div>`+
+    `<ol class="steps"><li>아래 버튼을 누르면 <b>'${ASK}'</b>가 복사되고 채팅이 열려요.</li><li>채팅에 붙여넣어 보내 주세요.</li><li>채팅에 뜨는 대한항공 화면에서 로그인해 주시면, 예약과 좌석 번호를 읽어 여기에 올려 드려요.</li></ol>`+
+    `<a class="srcgo go" data-ask href="https://claude.ai/messages" target="_blank" rel="noopener noreferrer">복사하고 채팅 열기 ↗</a>`+
+    `<p class="askmsg" role="status">이 버튼만으로는 대한항공 로그인이 시작되지 않아요.</p>`;
+  $("#sheetX").onclick=closeSheet;
+  $("#sheetBg").hidden=false; $("#sheetX").focus();
+}
+// 채팅으로 넘어가기 전에 끝나도록 바로 복사하고, 안 되면 새 방식으로 한 번 더 해 본다. 복사됐을 때만 됐다고 쓴다.
+async function copyAsk(a){
+  const msg=a.parentElement.querySelector(".askmsg"), say=ok=>{ if(msg) msg.innerHTML=ok?`<b>'${ASK}'</b>를 복사했어요. 채팅에 붙여넣어 보내 주세요.`:`복사가 안 됐어요. 채팅에 <b>'${ASK}'</b>라고 적어 주세요.`; };
+  let ok=false; const t=document.createElement("textarea"); t.value=ASK; t.readOnly=true; t.style.cssText="position:fixed;top:0;left:0;opacity:0"; document.body.appendChild(t);
+  try{ t.select(); t.setSelectionRange(0,ASK.length); ok=document.execCommand("copy"); }catch(e){} t.remove();
+  if(!ok) try{ await navigator.clipboard.writeText(ASK); ok=true; }catch(e){}
+  say(ok);
+}
+document.addEventListener("click",e=>{ const a=e.target.closest&&e.target.closest("a[data-ask]"); if(a) copyAsk(a); });
 // 수동 수집: 공개 페이지라 열쇠(토큰)를 두지 않는다. 로그인한 주인만 실행할 수 있는 화면으로 보내 준다.
 function openSources(){
   const s=srcInfo(), st=x=>`<span class="srcst ${x.cls}">${x.label}</span>`, ext='target="_blank" rel="noopener noreferrer"';

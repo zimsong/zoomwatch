@@ -25,10 +25,12 @@ jobs:
           keytool -genkeypair -keystore /tmp/t.p12 -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 30 2>/dev/null
           "$BT/apksigner" sign --ks /tmp/t.p12 --ks-pass pass:testtest --out /tmp/t.apk app/out/watch-unsigned.apk
           "$T/sdkmanager" --install emulator platform-tools "system-images;android-34;google_apis;x86_64" >/dev/null
+          export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          trap 'tail -15 /tmp/emu.log' ERR
           echo no | "$T/avdmanager" create avd -n p -k "system-images;android-34;google_apis;x86_64" -d pixel_6 >/dev/null
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p shots
           "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 &
-          timeout 300 adb wait-for-device; timeout 300 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          sleep 5; pgrep -f 'avd p' >/dev/null; timeout 100 adb wait-for-device; timeout 200 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
           adb install /tmp/t.apk; adb logcat -c; adb shell am start -W -n io.github.zimsong.watch/.MainActivity; sleep 6
           adb exec-out screencap -p > shots/1.png
           tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; xy=$(adb shell cat /sdcard/u.xml | python3 -c "import re,sys; m=re.search(r'text=\"'+sys.argv[1]+r'[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',sys.stdin.read()); a=list(map(int,m.groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2)" "$1"); adb shell input tap $xy; }

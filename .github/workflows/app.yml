@@ -6,7 +6,7 @@ on:
     paths: ["app/**", ".github/workflows/app.yml"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -15,8 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: VERSION=${{ github.run_number }} app/build.sh
-      - uses: actions/upload-artifact@v4
-        with: {name: apk, path: app/out/watch-unsigned.apk, retention-days: 7}
       - name: 가상 휴대폰에서 열어 보기 (로그인은 하지 않음)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
@@ -39,6 +37,10 @@ jobs:
           tap "3\. 지우기"; sleep 3; adb exec-out screencap -p > shots/4.png
           adb logcat -d | grep -iE "AndroidRuntime|FATAL|zimsong" | tail -40 > shots/log.txt || true
           ! grep -q "FATAL EXCEPTION" shots/log.txt
-      - uses: actions/upload-artifact@v4
+      - name: 결과를 app-build 가지에 올리기
         if: always()
-        with: {name: shots, path: shots, retention-days: 3}
+        run: |
+          mkdir -p /tmp/o; cp app/out/watch-unsigned.apk /tmp/o/ || true; cp shots/* /tmp/o/ || true
+          git config user.name zoomwatch-bot; git config user.email actions@users.noreply.github.com
+          git fetch -q origin app-build && git checkout -q -f -B app-build FETCH_HEAD || git checkout -q --orphan app-build
+          git rm -rfq . || true; cp /tmp/o/* .; git add -f $(ls /tmp/o); git commit -qm "앱 만들기 $GITHUB_RUN_NUMBER" && git push -q origin app-build

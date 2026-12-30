@@ -1,0 +1,40 @@
+12-30 00:03:30.623  2603  2603 D nativeloader: Configuring clns-6 for other apk /data/app/~~oknWJo-T2FOP6rdcsrMVkw==/io.github.zimsong.watch-ZKPNksCg2DLF8yIZOBTkjA==/base.apk. target_sdk_version=34, uses_libraries=, library_path=/data/app/~~oknWJo-T2FOP6rdcsrMVkw==/io.github.zimsong.watch-ZKPNksCg2DLF8yIZOBTkjA==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/io.github.zimsong.watch
+12-30 00:03:31.025  2603  2603 V GraphicsEnvironment: ANGLE GameManagerService for io.github.zimsong.watch: false
+12-30 00:03:31.025  2603  2603 V GraphicsEnvironment: io.github.zimsong.watch is not listed in per-application setting
+12-30 00:03:31.255  2603  2603 W b.zimsong.watch: Entry not found
+12-30 00:03:31.322  2603  2731 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.zimsong.watch/app_webview/variations_seed_new"
+12-30 00:03:31.323  2603  2731 I cr_VariationsUtils: Failed reading seed file "/data/user/0/io.github.zimsong.watch/app_webview/variations_seed"
+12-30 00:03:31.627   524   808 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='io.github.zimsong.watch, mAppProcessToken='null'}
+12-30 00:03:32.323   524   556 I ActivityManager: Start proc 2807:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {io.github.zimsong.watch/org.chromium.content.app.SandboxedProcessService0:0}
+12-30 00:03:32.827   524   830 D CoreBackPreview: Window{5a4a916 u0 io.github.zimsong.watch/io.github.zimsong.watch.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a2a29b0, mPriority=0, mIsAnimationCallback=false}
+12-30 00:03:33.289  1054  1054 D CarrierSvcBindHelper: onPackageAdded: io.github.zimsong.watch
+12-30 00:03:33.540  1054  1361 D ImsResolver: maybeAddedImsService, packageName: io.github.zimsong.watch
+12-30 00:03:33.834   524  1919 I ImeTracker: io.github.zimsong.watch:cdb1111d: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-30 00:03:33.835   524  1919 I ImeTracker: io.github.zimsong.watch:cdb1111d: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-30 00:03:34.246   524   545 W ziparchive: Unable to open '/data/app/~~oknWJo-T2FOP6rdcsrMVkw==/io.github.zimsong.watch-ZKPNksCg2DLF8yIZOBTkjA==/base.dm': No such file or directory
+12-30 00:03:34.263  1548  1548 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x0 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=io.github.zimsong.watch fieldId=0 fieldName=null extras=null}, false)
+12-30 00:03:34.302   524   545 I ActivityTaskManager: Displayed io.github.zimsong.watch/.MainActivity for user 0: +3s987ms
+12-30 00:03:35.176   524   953 W InputManager-JNI: Input channel object 'a49479c Splash Screen io.github.zimsong.watch (client)' was disposed without first being removed with the input manager!
+12-30 00:03:35.180   524  1744 D CoreBackPreview: Window{a49479c u0 Splash Screen io.github.zimsong.watch EXITING}: Setting back callback null
+12-30 00:03:35.593   846   846 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: io.github.zimsong.watch, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-30 00:03:38.284  1099  1149 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{io.github.zimsong.watch/io.github.zimsong.watch.MainActivity}
+12-30 00:03:41.144  3577  3577 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 00:03:41.179  3577  3577 I AndroidRuntime: Using default boot image
+12-30 00:03:41.179  3577  3577 I AndroidRuntime: Leaving lock profiling enabled
+12-30 00:03:41.433  3577  3577 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 00:03:42.633  1674  1674 I AiAiEcho: AppFetcherImplV2 updateApps package:[io.github.zimsong.watch], userId:[0], reason:[package is added.].
+12-30 00:03:43.296  3577  3577 D AndroidRuntime: Shutting down VM
+12-30 00:03:47.089  3946  3946 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 00:03:47.101  3946  3946 I AndroidRuntime: Using default boot image
+12-30 00:03:47.102  3946  3946 I AndroidRuntime: Leaving lock profiling enabled
+12-30 00:03:47.360  3946  3946 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 00:03:48.437  3946  3946 D AndroidRuntime: Shutting down VM
+12-30 00:03:56.688  1458  3772 I BlockstoreStorage: Clearing Blockstore Data for package io.github.zimsong.watch [CONTEXT service_id=258 ]
+12-30 00:03:56.932  1409  3640 I FontLog : Package io.github.zimsong.watch has no metadata [CONTEXT service_id=132 ]
+12-30 00:03:57.141  2603  2820 D b.zimsong.watch: PlayerBase::PlayerBase()
+12-30 00:03:59.481  2603  2644 I b.zimsong.watch: Background concurrent copying GC freed 99950(4355KB) AllocSpace objects, 7(332KB) LOS objects, 49% free, 2973KB/5947KB, paused 24us,10us total 159.792ms
+12-30 00:04:22.831  4947  4947 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-30 00:04:22.933  4947  4947 I AndroidRuntime: Using default boot image
+12-30 00:04:22.933  4947  4947 I AndroidRuntime: Leaving lock profiling enabled
+12-30 00:04:23.688  4947  4947 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 00:04:25.441  4947  4947 D AndroidRuntime: Shutting down VM

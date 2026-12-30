@@ -1,0 +1,6 @@
+12-30 01:15:39.919   523   551 I ActivityManager: Killing 2759:io.github.zimsong.watch/u0a192 (adj 700): stop io.github.zimsong.watch due to installPackageLI
+12-30 01:15:39.933   523   551 W ActivityTaskManager: Force removing ActivityRecord{a3dc4c8 u0 io.github.zimsong.watch/.MainActivity t8 f}}: app died, no saved state
+12-30 01:16:24.817   523  2473 I ActivityManager: Killing 4979:io.github.zimsong.watch/u0a192 (adj 0): stop io.github.zimsong.watch due to from pid 5745
+12-30 01:16:24.818   523  2473 W ActivityTaskManager: Force removing ActivityRecord{f30d271 u0 io.github.zimsong.watch/.MainActivity t10 f}}: app died, no saved state
+12-30 01:16:31.327   523   593 I ActivityManager: Killing 5759:io.github.zimsong.watch/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)
+12-30 01:16:31.383   523   537 W ActivityTaskManager: Force removing ActivityRecord{60f567b u0 io.github.zimsong.watch/.MainActivity t11}: app died, no saved state

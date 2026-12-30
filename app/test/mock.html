@@ -27,7 +27,7 @@ function show(){ $("#lo").innerHTML=inOk?"<button onclick=\"inOk=false;try{sessi
  setTimeout(()=>{ if(p!==location.pathname) return;
   if(p==="/login"||(/^\/reservation/.test(p)&&!inOk)) $("#m").innerHTML='<h1>로그인</h1><form id="f"><input aria-label="아이디"><input type="password" aria-label="비밀번호"><button>로그인하기</button></form>', $("#f").onsubmit=e=>{ e.preventDefault(); inOk=true; try{ sessionStorage.setItem("in","1"); }catch(e){} history.pushState({},"","/"); show(); };
   else if(p==="/reservation/list") list(); else if(p==="/reservation/detail") detail(window.CUR); else $("#m").innerHTML="<h1>항공권 예매</h1>"; beat(); },DELAY); }
-const beat=()=>fetch("/log?w="+innerWidth+"&p="+location.pathname).catch(()=>{});
+const beat=()=>fetch("/beat?w="+innerWidth+"&p="+location.pathname).catch(()=>{});
 try{ inOk=sessionStorage.getItem("in")==="1"; }catch(e){}
 addEventListener("popstate",show); show();
 </script></body></html>

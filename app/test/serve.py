@@ -23,7 +23,7 @@ class Board(http.server.SimpleHTTPRequestHandler):
 class Mock(http.server.BaseHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
-        if self.path.startswith("/log"):
+        if self.path.startswith("/beat"):
             open("/tmp/mock.log", "a").write(self.path + "\n"); self.send_response(204); self.end_headers(); return
         b = open("app/test/mock.html", "rb").read(); self.send_response(200); self.send_header("content-type", "text/html; charset=utf-8"); self.send_header("content-length", str(len(b))); self.end_headers(); self.wfile.write(b)
 

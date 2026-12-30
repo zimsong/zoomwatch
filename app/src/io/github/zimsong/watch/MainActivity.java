@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
+        /*TEST*/
         prefs = getSharedPreferences("finger", MODE_PRIVATE);
         root = new FrameLayout(this); root.setBackgroundColor(0xFFF3F5F8); setContentView(root);
         board = new WebView(this); setup(board); board.setBackgroundColor(0xFFF3F5F8);
@@ -40,6 +41,7 @@ public class MainActivity extends Activity {
                 outside(r.getUrl()); return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) offline(); }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { closeAir(); root.removeView(board); board.destroy(); board = null; recreate(); return true; }   // 휴대폰이 메모리를 비우느라 화면을 닫았을 때 앱이 꺼지지 않고 다시 연다
         });
         root.addView(board);
         board.loadUrl(BOARD);
@@ -76,6 +78,7 @@ public class MainActivity extends Activity {
             }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) { if (r.isForMainFrame() && e.getStatusCode() >= 400) event("http", "" + e.getStatusCode()); }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) { if (r.isForMainFrame()) event("error", "" + e.getErrorCode()); }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { event("error", "memory"); return true; }
             @Override public void onReceivedSslError(WebView v, SslErrorHandler k, SslError e) { k.cancel(); event("error", "ssl"); }
         });
         FrameLayout box = new FrameLayout(this); box.addView(air);

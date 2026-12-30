@@ -1,0 +1,25 @@
+name: 서명한 앱 확인
+
+# app-build 가지에 올린 서명된 앱이 휴대폰에 설치되고 켜지는지 본다
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: app-build}
+      - run: |
+          BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | grep -E '^[0-9.]+$' | sort -V | tail -1)"; T="$ANDROID_HOME/cmdline-tools/latest/bin"
+          "$BT/apksigner" verify --verbose watch.apk 2>&1 | grep -v WARNING; "$BT/zipalign" -c 4 watch.apk && echo aligned
+          sudo chmod 666 /dev/kvm; export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          "$T/sdkmanager" --install emulator platform-tools "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | "$T/avdmanager" create avd -n p -k "system-images;android-34;google_apis;x86_64" -d pixel_6 >/dev/null
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
+          "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 &
+          timeout 100 adb wait-for-device; timeout 200 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
+          adb install watch.apk; adb shell am start -W -n io.github.zimsong.watch/.MainActivity; sleep 5; adb shell pidof io.github.zimsong.watch && echo RUNNING

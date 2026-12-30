@@ -1,6 +1,0 @@
-      1 /beat?w=1280&p=/
-      4 /beat?w=1280&p=/reservation/detail
-      3 /beat?w=1280&p=/reservation/list
-      1 /beat?w=412&p=/
-      1 /beat?w=412&p=/login
-      1 /beat?w=412&p=/reservation/list

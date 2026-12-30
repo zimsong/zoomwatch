@@ -34,5 +34,14 @@
 "both": 657,
 "only_direct": 11,
 "only_zoom": 27
+},
+{
+"collected": "2026-12-31T01:57+09:00",
+"zoom_updated": "2026-12-31T01:58+09:00",
+"city": "밴쿠버",
+"rate": 0.9465,
+"both": 654,
+"only_direct": 10,
+"only_zoom": 27
 }
 ]

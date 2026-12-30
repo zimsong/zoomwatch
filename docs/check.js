@@ -141,14 +141,17 @@ async function read(app,names,opt){
       if(told){ told=false; app.say("예약을 읽고 있어요."); }
       if(s&&s.ready&&test(s)){ const k=[s.path,s.code,s.list,s.legs,s.size].join(); hits=k===key?hits+1:1; key=k; if(hits>=2) return s; } else { hits=0; key=""; }
       if(Date.now()>end) return null; await sl(o.tick); } };
-  const login=async()=>{ app.cover(""); app.say("대한항공에 로그인해 주세요. 로그인하시면 예약을 바로 읽기 시작해요."); let ok=0, t0=Date.now(), asked=false; acted=false;
-    while(Date.now()-t0<o.login){ const s=await look(); if(s&&!s.cpt&&!s.pw&&s.out){ if(++ok>=2) return; } else ok=0; if(acted) return;
+  const login=async()=>{ app.cover(""); app.say("대한항공에 로그인해 주세요. 로그인하시면 예약을 바로 읽기 시작해요."); let ok=0, t0=Date.now(), asked=false, seen=false; acted=false;
+    while(Date.now()-t0<o.login){ const s=await look(); if(s&&s.pw) seen=true;
+      // 로그아웃 버튼이 보이거나, 비밀번호 칸이 있던 로그인 화면을 벗어나면 로그인된 것으로 본다(아니면 목록이 다시 로그인으로 보낸다)
+      const left=seen&&s&&s.ready&&!/login|otp|verif|cert|password|sign/i.test(s.path);
+      if(s&&!s.cpt&&!s.pw&&(s.out||left)){ if(++ok>=(s.out?2:4)) return; } else ok=0; if(acted) return;
       if(!asked&&s&&s.ready&&!s.pw&&!s.cpt&&Date.now()-t0>20e3){ asked=true; app.ask("로그인을 마치셨으면 오른쪽 버튼을 눌러 주세요.","로그인했어요"); } if(asked&&s&&s.pw){ asked=false; app.say("대한항공에 로그인해 주세요. 로그인하시면 예약을 바로 읽기 시작해요."); }
       await sl(o.tick); }
     throw new Stop("로그인을 기다리다 멈췄어요."); };
   app.open(); app.go(LOGIN); await sl(o.tick);
   let list=null, codes=[];
-  for(let tries=0;tries<2&&!list;tries++){
+  for(let tries=0;tries<4&&!list;tries++){
     await login(); reading=true; app.cover("예약 목록을 열고 있어요."); app.say("예약을 읽고 있어요. 이 화면을 켜 두세요."); app.go(LIST); await sl(o.tick*2);
     const s=await until(s=>s.list>0||s.pw||s.none,o.page); if(!s) throw new Stop("예약 목록이 뜨지 않았어요.",{shape:await B.run("shape",{names})});
     if(s.pw){ reading=false; continue; } if(!s.list) throw new Stop("계정에 예약이 하나도 보이지 않아요."); list=await B.run("list");

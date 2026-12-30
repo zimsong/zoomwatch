@@ -18,13 +18,14 @@ import android.widget.*;
  * 막히면 다시 시도하지 않고 멈춘다. 예약을 바꾸는 버튼은 누르지 않는다.
  */
 public class MainActivity extends Activity {
-    static final String LOGIN = "https://www.koreanair.com/login", LIST = "https://www.koreanair.com/reservation/list";
+    static final String LOGIN = "https://www.koreanair.com/login?hl=ko", LIST = "https://www.koreanair.com/reservation/list?hl=ko";
     // 화면에 무엇이 떠 있는지만 본다: 비밀번호 칸이 있는지, 예약 상세보기 버튼이 몇 개인지, 차단 안내인지
     static final String LOOK = "(function(){var pw=0,n=0;function w(r){var a=r.querySelectorAll('*');for(var i=0;i<a.length;i++){var e=a[i];"
         + "if(e.tagName==='INPUT'&&e.type==='password'&&e.getClientRects().length)pw=1;"
         + "if(e.tagName==='BUTTON'&&(e.textContent||'').indexOf('예약 상세보기')>=0)n++;"
         + "if(e.shadowRoot)w(e.shadowRoot);}}w(document);"
         + "var t=document.title+' '+(document.body?document.body.innerText.slice(0,300):'');"
+        + "if(!n){var m=(document.body?document.body.innerText:'').match(/(예약번호|Booking (Reference|No|Number|Code)|Reservation (No|Number|Code))[^A-Z0-9]{0,6}[A-Z0-9]{6}\\b/g);n=m?m.length:0;}"
         + "return pw+'|'+n+'|'+(/access denied|접근이 거부|접속이 차단/i.test(t)?1:0);})()";
 
     WebView web; TextView status; final Handler h = new Handler(Looper.getMainLooper());

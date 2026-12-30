@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>시험용 화면</title>
+<style>body{font:15px sans-serif;margin:0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}li{border:1px solid #ccc;margin:8px;padding:8px;list-style:none}[hidden]{display:none!important}</style></head><body>
+<header><button>검색</button><span id="lo"></span></header><main id="m"></main><footer>대한항공 시험용</footer>
+<script>
+/* 대한항공 예약 화면의 글자 배치를 흉내 낸 시험용 화면. 사람과 예약은 모두 지어낸 것 */
+const DELAY=window.MOCK_DELAY||900;
+const A={ICN:"서울/인천· 터미널 2",YVR:"밴쿠버· 터미널 M",CTS:"삿포로"};
+const L=(f,d,fr,to,dep,arr,p,cls,seats,wait)=>({f,d,fr,to,dep,arr,p,cls,seats,wait});
+const BONUS="프레스티지석(보너스) (O)", UP="프레스티지석(마일리지 좌석승급) (Z)", ECO="일반석 (H)";
+const B=[
+ {c:"AB12CD",s:"구매 완료",p:["HONG GILDONG"],l:[L("KE072","2027년 04월 23일 (금)","YVR","ICN","14:30","17:50",1,BONUS,["12J"])]},
+ {c:"XY98ZW",s:"구매 완료",p:["HONG GILDONG","KIM CHUNHYANG"],l:[L("KE765","2027년 05월 24일 (월)","ICN","CTS","10:05","12:50",0,ECO,["40G",""])]},
+ {c:"K3K3K3",s:"구매 완료",p:["HONG DONGSAENG"],l:[L("KE071","2027년 06월 30일 (수)","ICN","YVR","18:45","12:35",0,UP,["11F"]),L("KE072","2027년 07월 15일 (목)","YVR","ICN","14:50","17:50",1,UP,["11E"])],fold:1},
+ {c:"W1W1W1",s:"대기 예약",p:["KIM CHUNHYANG"],l:[L("KE076","2027년 07월 18일 (일)","YVR","ICN","00:55","04:25",1,BONUS,[],1),L("KE072","2027년 07월 18일 (일)","YVR","ICN","14:50","17:50",1,BONUS,[],1)]},
+];
+let inOk=false; const $=s=>document.querySelector(s), sr=t=>`<span class="sr">${t}</span>`;
+function leg(b,x,i){ const open=!(b.fold&&i>0&&!b.opened);
+ return `<li><div><div><span>여정 ${i+1}</span><span>${x.fr}</span><i></i><span>${x.to}</span>${x.wait?"<span>대기</span>":""}<button aria-expanded="${open}" onclick="B.find(b=>b.c==='${b.c}').opened=1;detail('${b.c}')">${sr("여정 "+(i+1)+" 열기")}</button></div>`+
+ `<div role="region" ${open?"":"hidden"}><div>${sr("출발일")}<span>${x.d}</span></div><div>${sr("출발시간")}<span>${x.dep}</span>${sr("출발지")}<span>${A[x.fr]}</span><span>${x.fr}</span></div><div>${sr("소요시간")}<span>9시간 45분</span></div><div>${sr("도착시간")}<span>${x.arr}${x.p?` <em>+${x.p}일</em>`:""}</span>${sr("도착지")}<span>${A[x.to]}</span><span>${x.to}</span></div><button>체크인</button>`+
+ `<p><span>${sr("대한항공 운항")}${x.f}</span> <a href="javascript:void(0)">B787-10${sr("새 창 열림")}</a></p><span>${x.cls}</span>`+
+ (x.wait?"":`<div><h4>좌석 및 서비스 신청</h4>${b.p.map((n,k)=>`<div><strong>${n}</strong><button>${sr("좌석 배정")}<span>${x.seats[k]||"좌석"}</span></button><button>기내식</button><button>기타 서비스</button></div>`).join("")}</div>`)+`</div></div></li>`; }
+function detail(c){ const b=B.find(b=>b.c===c); $("#m").innerHTML=`<h1>예약번호 : ${c}</h1><p>${b.p.length}명 · 별명/프레/인천행</p><ul>${b.l.map((x,i)=>leg(b,x,i)).join("")}</ul>`+
+ `<section><h2>탑승객 정보</h2><p>대표자 연락처 전화번호 82-01000000000 이메일 NOBODY@EXAMPLE.COM</p><table><tr><th>탑승객/회원번호</th><th>연락처</th><th>항공권 번호</th></tr>${b.p.map(n=>`<tr><th><span>${n.split(" ").map(x=>`<span>${x}</span> `).join("")}</span><span>(KE) 0000 0000 0000</span></th><td>000 NOBODY@EXAMPLE.COM</td><td>0000000000000</td></tr>`).join("")}</table></section><button>${b.s==="대기 예약"?"대기 삭제":"예약취소/환불"}</button>`; }
+function list(){ $("#m").innerHTML="<h1>예약 목록</h1><ul>"+B.map(b=>`<li><div><div>예약번호: ${b.c}</div><div>${sr("탑승 인원 수")}${b.p.length}명</div><div>${b.s}</div></div><button>${sr(b.c)}체크인</button><button onclick="history.pushState({},'','/reservation/detail');window.CUR='${b.c}';show()"><span>예약 상세보기</span>${sr(b.c+" 출발지 밴쿠버 도착지 서울/인천")}</button></li>`).join("")+"</ul>"; }
+function show(){ $("#lo").innerHTML=inOk?"<button onclick=\"inOk=false;try{sessionStorage.removeItem('in')}catch(e){};history.pushState({},'','/');show()\">로그아웃</button>":"";
+ const p=location.pathname; $("#m").innerHTML="<p>진행중 잠시만 기다려 주세요.</p>";
+ setTimeout(()=>{ if(p!==location.pathname) return;
+  if(p==="/login"||(/^\/reservation/.test(p)&&!inOk)) $("#m").innerHTML='<h1>로그인</h1><form id="f"><input aria-label="아이디"><input type="password" aria-label="비밀번호"><button>로그인하기</button></form>', $("#f").onsubmit=e=>{ e.preventDefault(); inOk=true; try{ sessionStorage.setItem("in","1"); }catch(e){} history.pushState({},"","/"); show(); };
+  else if(p==="/reservation/list") list(); else if(p==="/reservation/detail") detail(window.CUR); else $("#m").innerHTML="<h1>항공권 예매</h1>"; beat(); },DELAY); }
+const beat=()=>fetch("/log?w="+innerWidth+"&p="+location.pathname).catch(()=>{});
+try{ inOk=sessionStorage.getItem("in")==="1"; }catch(e){}
+addEventListener("popstate",show); show();
+</script></body></html>

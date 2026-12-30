@@ -28,6 +28,14 @@
     return JSON.parse(dec.decode(await S.decrypt({name:"AES-GCM",iv:un(box.iv),additionalData:DATA_AAD},k,un(box.data))));
   }
 
+  // 공개 열쇠로 잠그기(vault.py의 seal과 같은 형식). 앱에서 읽은 예약을 이 휴대폰에 둘 때 쓴다
+  async function seal(lock,obj){
+    const e=await S.generateKey(EC,true,["deriveBits"]), epk=new Uint8Array(await S.exportKey("raw",e.publicKey)), pub=un(lock.pub);
+    const shared=await S.deriveBits({name:"ECDH",public:await S.importKey("raw",pub,EC,false,[])},e.privateKey,256), iv=C.getRandomValues(new Uint8Array(12));
+    const k=await hkdf(shared,cat(epk,pub),DATA_AAD,["encrypt"]);
+    return {v:1,epk:b64(epk),iv:b64(iv),data:b64(await S.encrypt({name:"AES-GCM",iv,additionalData:DATA_AAD},k,enc.encode(JSON.stringify(obj))))};
+  }
+
   // ---- 지문·얼굴: 기기 인증기가 준 비밀(PRF)로 개인 열쇠를 한 번 더 잠가 이 기기에만 둔다 ----
   const wrapKey=(prf,salt,use)=>hkdf(prf,salt,FINGER_AAD,use);
   async function wrapForDevice(prf,salt,pkcs8){
@@ -71,5 +79,5 @@
     return "휴대폰에 지문이나 화면 잠금이 켜져 있는지 봐 주세요."+(/SamsungBrowser/.test(ua)?" 켜져 있으면 크롬에서 이 주소를 열어 주세요.":"");
   }
   const fingerReady=async()=>isPhone()&&!await fingerProblem();
-  root.WatchVault={openWithPassword,unseal,enrollFinger,openWithFinger,fingerReady,fingerProblem,isPhone,wrapForDevice,unwrapForDevice,b64,un};
+  root.WatchVault={openWithPassword,unseal,seal,enrollFinger,openWithFinger,fingerReady,fingerProblem,isPhone,wrapForDevice,unwrapForDevice,b64,un};
 })(typeof window!=="undefined"?window:globalThis);

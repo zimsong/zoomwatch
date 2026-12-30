@@ -1,4 +1,4 @@
-name: 앱 시험판 만들기
+name: 앱 만들기
 
 on:
   workflow_dispatch:
@@ -11,17 +11,24 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: VERSION=${{ github.run_number }} app/build.sh
-      - name: 가상 휴대폰에서 열어 보기 (로그인은 하지 않음)
+      - name: 시험용 주소로 바꾼 앱도 만들기
+        run: |
+          mkdir -p /tmp/mock && cp -r app /tmp/mock/ && cd /tmp/mock/app
+          sed -i 's#https://zimsong.github.io/zoomwatch/#http://localhost:8000/zoomwatch/#; s#AIR = "https://www.koreanair.com"#AIR = "http://localhost"#' src/io/github/zimsong/watch/MainActivity.java
+          sed -i 's/usesCleartextTraffic="false"/usesCleartextTraffic="true"/' AndroidManifest.xml
+          VERSION=${{ github.run_number }} ./build.sh
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -q cryptography
+      - name: 가상 휴대폰에서 열어 보기 (시험용 화면)
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
           BT="$ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | grep -E '^[0-9.]+$' | sort -V | tail -1)"; T="$ANDROID_HOME/cmdline-tools/latest/bin"
-          keytool -genkeypair -keystore /tmp/t.p12 -storepass testtest -alias t -keyalg RSA -dname CN=test -validity 30 2>/dev/null
-          "$BT/apksigner" sign --ks /tmp/t.p12 --ks-pass pass:testtest --out /tmp/t.apk app/out/watch-unsigned.apk
           "$T/sdkmanager" --install emulator platform-tools "system-images;android-34;google_apis;x86_64" >/dev/null
           export ANDROID_USER_HOME="$HOME/.android" ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
           trap 'tail -15 /tmp/emu.log' ERR
@@ -29,14 +36,7 @@ jobs:
           export PATH="$ANDROID_HOME/platform-tools:$PATH"; mkdir -p shots
           "$ANDROID_HOME/emulator/emulator" -avd p -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect >/tmp/emu.log 2>&1 &
           sleep 5; pgrep -f 'avd p' >/dev/null; timeout 100 adb wait-for-device; timeout 200 bash -c 'until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 2; done'
-          adb install /tmp/t.apk; adb logcat -c; adb shell am start -W -n io.github.zimsong.watch/.MainActivity; sleep 6
-          adb exec-out screencap -p > shots/1.png
-          tap(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null; xy=$(adb shell cat /sdcard/u.xml | python3 -c "import re,sys; m=re.search(r'text=\"'+sys.argv[1]+r'[^>]*bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]',sys.stdin.read()); a=list(map(int,m.groups())); print((a[0]+a[2])//2,(a[1]+a[3])//2)" "$1"); adb shell input tap $xy; }
-          tap "2\. 예약"; sleep 2; adb exec-out screencap -p > shots/2.png
-          tap "1\. 로그인"; sleep 45; adb exec-out screencap -p > shots/3.png; sleep 45; adb exec-out screencap -p > shots/3b.png
-          tap "3\. 지우기"; sleep 3; adb exec-out screencap -p > shots/4.png
-          adb logcat -d | grep -iE "AndroidRuntime|FATAL|zimsong" | tail -40 > shots/log.txt || true
-          ! grep -q "FATAL EXCEPTION" shots/log.txt
+          app/test/e2e.sh
       - name: 결과를 app-build 가지에 올리기
         if: always()
         run: |

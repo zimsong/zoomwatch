@@ -499,7 +499,8 @@
 
 <div class="sheetbg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetDate"></div></div>
 
-<script src="vault.js?v=2"></script>
+<script src="vault.js?v=3"></script>
+<script src="check.js?v=1"></script>
 <script>
 const DOW=["일","월","화","수","목","금","토"];
 // 대한민국 공휴일(관공서 공휴일 + 대체공휴일). 캘린더 범위(2026-11~2028-01)에 맞춰 수록. 연장 시 추가.
@@ -588,12 +589,24 @@ function loadBoard(){
 }
 
 // ---- 잠금 ----
-const APP=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;   // 홈 화면 아이콘으로 연 앱
+// 왓치 안드로이드 앱(app/) 안에서 열렸을 때만 있다. 지문과 대한항공 로그인 화면을 앱이 맡는다
+const NATIVE=window.WatchApp||null;
+if(NATIVE){
+  const wait={}; let n=0;
+  window.__finger=(id,ok,v)=>{ const f=wait[id]; delete wait[id]; if(f) ok?f[0](v):f[1](Object.assign(new Error(v),{name:v==="cancel"?"NotAllowedError":v})); };
+  const call=(m,...a)=>new Promise((ok,no)=>{ const id=++n; wait[id]=[ok,no]; NATIVE[m](id,...a); });
+  WatchVault.fingerProblem=async()=>NATIVE.fingerProblem()||null;
+  WatchVault.fingerReady=async()=>!NATIVE.fingerProblem();
+  WatchVault.enrollFinger=async(lock,k)=>{ await call("fingerSave",WatchVault.b64(k)); return {v:1,app:1,pub:lock.pub}; };
+  WatchVault.openWithFinger=async()=>WatchVault.un(await call("fingerOpen"));
+}
+const APP=!!NATIVE||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;   // 홈 화면 아이콘으로 연 앱
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 // 브라우저에서는 30분, 앱에서는 5분 넘게 자리를 비우면 다시 잠근다. 앱은 닫았다 열 때마다 다시 확인한다
+const MINE_KEY="watch_mine";
 const OPEN_KEY="watch_open", FINGER_KEY="watch_finger", IDLE_MS=(APP?5:30)*60e3;
 const FINGER=IOS?"얼굴·지문":"지문";
-let LOCK=null, KEY=null;
+let LOCK=null, KEY=null, checking=false;
 function getJson(name){ return fetch(name+_bust,{cache:"no-store"}).then(noteLast).then(r=>{ if(r.status===404) return null; if(!r.ok) throw new Error(r.status); return r.json(); }); }
 function ssGet(){ try{ return JSON.parse(sessionStorage.getItem(OPEN_KEY)); }catch(e){ return null; } }
 function ssSet(){ try{ sessionStorage.setItem(OPEN_KEY,JSON.stringify({k:WatchVault.b64(KEY),pub:LOCK.pub,t:Date.now()})); }catch(e){} }
@@ -603,6 +616,8 @@ function lockSay(t){ $("#lockMsg").textContent=t||""; }
 async function openBoard(key){
   const box=await getJson("private.enc.json");
   PRIV=box?await WatchVault.unseal(LOCK,key,box):null;
+  if(PRIV) try{ const l=JSON.parse(lsGet(MINE_KEY)); if(l&&l.pub===LOCK.pub){ const m=await WatchVault.unseal(LOCK,key,l.box);   // 이 휴대폰에서 더 나중에 읽은 예약이 있으면 그 위에 얹는다
+    if(!PRIV.checked_at||new Date(m.read_at)>new Date(PRIV.checked_at)){ PRIV=WatchCheck.compare(m.rows,m.listed,m.read_at,PRIV,todayStr()); PRIV.compare=m.compare; } } }catch(e){}
   KEY=key; if(!APP) ssSet(); loadBoard();
   $("#lockBar").hidden=false;
   const no=WatchVault.isPhone()?await WatchVault.fingerProblem():"pc";
@@ -669,7 +684,7 @@ $("#fingerOn").onclick=async()=>{
 $("#lockNow").onclick=()=>relock(true);
 let awayAt=Date.now();
 document.addEventListener("visibilitychange",()=>{   // 오래 비운 화면은 다시 잠근다
-  if(!KEY) return;
+  if(!KEY||checking) return;
   if(document.hidden){ awayAt=Date.now(); if(!APP) ssSet(); } else if(Date.now()-awayAt>IDLE_MS) relock();
 });
 
@@ -705,7 +720,7 @@ const version=()=>Promise.all(["./","data.json","private.enc.json"].map(n=>fetch
   .then(a=>a.join("|")).catch(()=>null);
 version().then(v=>{ VER=v; });
 async function checkNew(gap){
-  if(document.hidden||Date.now()-checkedAt<gap||(LOCK&&!KEY)||!$("#sheetBg").hidden||state.draft.out||state.draft.in) return;
+  if(checking||document.hidden||Date.now()-checkedAt<gap||(LOCK&&!KEY)||!$("#sheetBg").hidden||state.draft.out||state.draft.in) return;
   checkedAt=Date.now(); const v=await version();
   if(v&&VER&&v!==VER) refreshPage(); else if(v&&!VER) VER=v;
 }
@@ -767,7 +782,7 @@ function renderSources(){
   $("#upd").innerHTML=`<span class="srcs"><span>대한항공</span>${cell(s.direct)}<span>줌마이트립</span>${cell(s.zoom)}</span>`+
     `<button class="srcbtn check" id="checkBtn" aria-haspopup="dialog"${PRIV?"":" hidden"}>더블체크</button>`+
     `<button class="srcbtn" id="srcBtn" aria-label="자료 출처와 수동 수집"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 6.3M20 5v6h-6"/></svg><span>수집</span></button>`;
-  $("#srcBtn").onclick=openSources; $("#checkBtn").onclick=openCheck;
+  $("#srcBtn").onclick=openSources; $("#checkBtn").onclick=NATIVE?startCheck:openCheck;
 }
 // 더블체크: 로그인은 클로드 채팅에서만 시작된다. 여기서는 보낼 말을 복사해 두고 채팅을 열어 주기만 한다.
 const ASK="더블체크하자";
@@ -779,6 +794,25 @@ function openCheck(){
     `<p class="askmsg" role="status">이 버튼만으로는 대한항공 로그인이 시작되지 않아요.</p>`;
   $("#sheetX").onclick=closeSheet;
   $("#sheetBg").hidden=false; $("#sheetX").focus();
+}
+// 앱: 대한항공 화면을 띄우고, 로그인하시면 예약을 읽어 지난 기록과 비교한다. 결과는 잠가서 이 휴대폰에만 둔다
+async function startCheck(){
+  if(checking||!KEY||!PRIV) return; checking=true; const base=PRIV; let done=false;
+  try{
+    const got=await WatchCheck.read(NATIVE,base.names||{}), p=WatchCheck.compare(got.rows,got.listed,got.read_at,base,todayStr());
+    lsSet(MINE_KEY,JSON.stringify({pub:LOCK.pub,box:await WatchVault.seal(LOCK,{read_at:got.read_at,listed:got.listed,rows:got.rows,compare:p.compare})}));
+    if(!lsGet(MINE_KEY)) throw new Error("이 휴대폰에 저장하지 못했어요."); done=true;
+  }catch(e){ if(!e.quiet) checkFailed(e); }
+  NATIVE.close(); checking=false; awayAt=Date.now();
+  if(done){ location.hash="#compare"; refreshPage(); }
+}
+function checkFailed(e){
+  $("#sheet").innerHTML=`<div class="sh"><div><div class="sdate" id="sheetDate">더블체크를 마치지 못했어요</div><div class="sroute">지난 기록은 그대로 뒀어요</div></div><button class="x" id="sheetX" aria-label="닫기">×</button></div>`+
+    `<p class="askmsg" id="failMsg" style="text-align:left;font-size:14px"></p>${e.blocked?"":'<button class="srcgo go" id="failAgain" style="width:100%;border:0;font-family:inherit;cursor:pointer">다시 하기</button>'}`+
+    (e.shape?'<button class="srcgo" id="failCopy" style="width:100%;border:0;font-family:inherit;cursor:pointer">고칠 내용 복사하고 채팅 열기 ↗</button><p class="askmsg">이름·번호·연락처는 가리고 화면 모양만 복사해요. 채팅에 붙여넣어 주시면 고칠게요.</p>':"");
+  $("#failMsg").textContent=e.message||"알 수 없는 문제가 생겼어요."; $("#sheetX").onclick=closeSheet; $("#sheetBg").hidden=false; $("#sheetX").focus();
+  if($("#failAgain")) $("#failAgain").onclick=()=>{ closeSheet(); startCheck(); };
+  if($("#failCopy")) $("#failCopy").onclick=()=>NATIVE.copyAndChat("왓치 더블체크가 멈췄어요. "+e.message+"\n"+e.shape);
 }
 // 채팅으로 넘어가기 전에 끝나도록 바로 복사하고, 안 되면 새 방식으로 한 번 더 해 본다. 복사됐을 때만 됐다고 쓴다.
 async function copyAsk(a){
@@ -1182,6 +1216,7 @@ function renderBookings(){
 }
 
 // 실제 현황 비교: 계정에서 읽을 때마다 account.py가 만든 결과를 여행별로 보여 준다
+if(NATIVE){ const b=document.querySelector("#panel-compare a[data-ask]"); b.previousElementSibling.textContent="대한항공에 로그인하시면 예약을 읽어서 지난 기록과 비교해요. 비밀번호는 앱에 저장되지 않아요."; b.nextElementSibling.remove(); b.removeAttribute("data-ask"); b.removeAttribute("target"); b.href="#compare"; b.textContent="더블체크 시작"; b.onclick=e=>{ e.preventDefault(); startCheck(); }; }
 function renderCompareTab(){
   const c=PRIV&&PRIV.compare; $("#tab-compare").hidden=$("#goCompare").hidden=!PRIV; if(!PRIV) return;
   if(!c){ $("#cpNow").innerHTML='<div class="cptop">아직 비교한 기록이 없어요.</div>'; return; }

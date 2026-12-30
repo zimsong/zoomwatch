@@ -45,6 +45,9 @@ r = until("비교 결과", 8000, "location.hash==='#compare'&&!!document.querySe
 assert re.search("미지정 → 12J", r) and re.search("4건", r), "비교 결과가 다름"
 until("대한항공 화면 닫힘", 8000, "true", 5); assert not any("8001" in p["url"] for p in pages()), "대한항공 화면이 남아 있음"
 js(8000, "document.querySelector('#tab-target').click();1"); time.sleep(1); shot("6-trips")
-sh(f"adb shell am force-stop {P}"); sh(f"adb shell am start -W -n {P}/.MainActivity"); time.sleep(5); finger()
-until("지문으로 다시 열고 읽은 예약이 남아 있음", 8000, "document.querySelector('#bkList').innerText.includes('12J')", 20); shot("7-reopen")
+for n in range(3):   # 가상 휴대폰의 구글 서비스가 스스로 갱신하면서 앱을 닫는 때가 있어 세 번까지 연다
+    sh(f"adb shell am force-stop {P}"); sh(f"adb shell am start -W -n {P}/.MainActivity"); time.sleep(5); finger(); time.sleep(5)
+    if js(8000, "document.querySelector('#bkList').innerText.includes('12J')"): print("됨: 지문으로 다시 열고 읽은 예약이 남아 있음"); break
+else: raise SystemExit("안 됨: 지문으로 다시 열기")
+shot("7-reopen")
 print("모두 됨")

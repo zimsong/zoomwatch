@@ -1,0 +1,27 @@
+name: 수집 확인(알림 없음)
+
+# 수집이 되는지, 밀린 알림이 있는지만 본다. 알림을 보내지 않고 저장소도 바꾸지 않는다.
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q playwright cryptography
+          python -m playwright install --with-deps chromium >/dev/null
+      - name: Check
+        env:
+          ZOOMWATCH_FETCH: browser
+          BOARD_PASSWORD: ${{ secrets.BOARD_PASSWORD }}
+        run: python3 tools/check_only.py

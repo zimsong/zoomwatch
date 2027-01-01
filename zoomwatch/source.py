@@ -80,7 +80,28 @@ def _browser_session():
     return _PW_STATE
 
 
-def _browser_get_json(url, timeout=60000):
+class SiteError(RuntimeError):
+    """자료 사이트가 자료 대신 오류 화면을 돌려줌. status에 그 번호를 남긴다."""
+    def __init__(self, url, status, text):
+        self.status = status
+        super().__init__(f"자료 사이트 응답 {status}: {' '.join((text or '').split())[:60]!r} @ {url.rsplit('/', 1)[-1]}")
+
+
+def _browser_get_json(url, timeout=60000, waits=(20, 40)):
+    """사이트가 잠깐 고장 난 경우(5xx)에만 조금 기다렸다 다시 읽는다. 거절(4xx)이면 바로 멈춘다."""
+    import time
+    for w in waits:
+        try:
+            return _browser_get_json_once(url, timeout)
+        except SiteError as e:
+            if not (e.status and 500 <= e.status < 600):
+                raise
+            print(f"::warning:: {e} — {w}초 뒤 다시 읽습니다.")
+            time.sleep(w)
+    return _browser_get_json_once(url, timeout)
+
+
+def _browser_get_json_once(url, timeout):
     import time
     _, _, ctx, page = _browser_session()
     # 데이터 파일은 첫 요청에서 챌린지 HTML이 올 수 있어 몇 번 재시도한다.
@@ -95,10 +116,13 @@ def _browser_get_json(url, timeout=60000):
                 pass
         time.sleep(0.8)
     # 마지막 수단: 페이지로 직접 이동해 JS 챌린지를 통과한 뒤 본문을 파싱
-    page.goto(url, wait_until="networkidle", timeout=timeout)
+    nav = page.goto(url, wait_until="networkidle", timeout=timeout)
     el = page.query_selector("pre")
     txt = el.inner_text() if el else page.evaluate("document.body.innerText")
-    return json.loads(txt)
+    try:
+        return json.loads(txt)
+    except ValueError as e:
+        raise SiteError(url, nav.status if nav else None, txt) from e
 
 
 def close_browser():

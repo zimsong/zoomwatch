@@ -38,6 +38,7 @@ GUARD_PATH = os.path.join(ROOT, "state", "guard.json")
 DIRECT_PATH = os.path.join(ROOT, "docs", "direct.json")
 COMPARE_LOG_PATH = os.path.join(ROOT, "state", "compare_log.json")
 DIRECT_SEEN_PATH = os.path.join(ROOT, "state", "direct_seen.json")
+FETCH_FAIL_PATH = os.path.join(ROOT, "state", "fetch_fail.json")
 SENT_LOG_PATH = os.path.join(ROOT, "state", "sent_log.json")
 
 
@@ -63,6 +64,26 @@ def save_snapshot(snap):
         json.dump(snap, f, ensure_ascii=False)
 
 
+def site_failed(e):
+    """자료 사이트를 못 읽은 것: 한 번은 조용히 넘기고, 두 번 연속이면 텔레그램으로 한 번만 알린다.
+    실행을 실패로 끝내지 않으므로 GitHub 실패 메일은 가지 않는다. 코드 오류는 여기로 오지 않는다."""
+    st = guard.load(FETCH_FAIL_PATH, {})
+    n = st.get("count", 0) + 1
+    print(f"::warning:: 수집 {n}번 연속 실패: {e}")
+    code = 0
+    if n >= 2 and not st.get("notified"):
+        try:
+            notify.notify(f"[왓치] 좌석 자료를 {n}번 연속 못 읽었어요.\n"
+                          "줌마이트립이 응답하지 않거나 거절했어요. 다시 읽힐 때까지 새 좌석 알림이 늦어져요.")
+            st["notified"] = True
+        except Exception as x:
+            print(f"::error:: 수집 실패 알림 발송 실패: {type(x).__name__}: {x}")
+            code = 1          # 알리지도 못했으면 실패로 남긴다
+    st["count"] = n
+    guard.save(FETCH_FAIL_PATH, st)
+    return code
+
+
 def main():
     watches = load_watches()
     enabled = [w for w in watches if w.get("enabled", True)]
@@ -73,9 +94,13 @@ def main():
     base = os.environ.get("ZOOMWATCH_BASE")
     try:
         records, index = source.collect(enabled, base=base)
+    except source.SiteError as e:
+        return site_failed(e)
     except Exception as e:
         print(f"::error:: 수집 실패: {type(e).__name__}: {e}")
         return 1
+    if guard.load(FETCH_FAIL_PATH, {}).get("count"):
+        guard.save(FETCH_FAIL_PATH, {"count": 0})
 
     if not os.environ.get("NOTIFY_PROVIDER"):
         print("::warning:: NOTIFY_PROVIDER가 비어 있어 알림을 보내지 않고 로그에만 출력합니다.")

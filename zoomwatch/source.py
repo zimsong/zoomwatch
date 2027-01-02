@@ -23,6 +23,7 @@ zoommytrip 공개 데이터(/data/*.json) 수집·파싱·정규화 모듈.
 """
 import json
 import os
+import re
 import urllib.request
 from urllib.parse import urljoin
 
@@ -74,17 +75,29 @@ def _browser_session():
     ctx = browser.new_context(user_agent=BROWSER_UA, locale="ko-KR")
     page = ctx.new_page()
     # 데이터 경로로 진입해 JS 챌린지가 쿠키를 세팅하도록 한 번 통과시킨다.
-    page.goto("https://zoommytrip.kr/data/index.json",
-              wait_until="networkidle", timeout=60000)
     _PW_STATE = (pw, browser, ctx, page)
+    first = "https://zoommytrip.kr/data/index.json"
+    _net(first, lambda: page.goto(first, wait_until="networkidle", timeout=60000))
     return _PW_STATE
 
 
 class SiteError(RuntimeError):
-    """자료 사이트가 자료 대신 오류 화면을 돌려줌. status에 그 번호를 남긴다."""
+    """자료 사이트가 자료 대신 오류 화면을 돌려주거나 연결이 끊김. status에 그 번호를 남긴다."""
     def __init__(self, url, status, text):
-        self.status = status
-        super().__init__(f"자료 사이트 응답 {status}: {' '.join((text or '').split())[:60]!r} @ {url.rsplit('/', 1)[-1]}")
+        # 화면에 '403 Forbidden'처럼 적혀 있으면 그 번호가 실제 사정이다(응답 번호는 200일 때가 있다)
+        m = re.match(r"\s*([45]\d\d)\b", text or "")
+        self.status = int(m.group(1)) if m else status
+        super().__init__(f"자료 사이트 응답 {self.status}: {' '.join((text or '').split())[:60]!r} @ {url.rsplit('/', 1)[-1]}")
+
+
+def _net(url, call):
+    """사이트와 통신하다 끊기거나 시간이 넘은 것만 SiteError로 바꾼다. 다른 오류는 그대로 둔다."""
+    try:
+        return call()
+    except Exception as e:
+        if type(e).__module__.startswith("playwright"):
+            raise SiteError(url, None, f"{type(e).__name__} {e}") from e
+        raise
 
 
 def _browser_get_json(url, timeout=60000, waits=(20, 40)):
@@ -106,7 +119,7 @@ def _browser_get_json_once(url, timeout):
     _, _, ctx, page = _browser_session()
     # 데이터 파일은 첫 요청에서 챌린지 HTML이 올 수 있어 몇 번 재시도한다.
     for _ in range(6):
-        resp = ctx.request.get(url, headers={"Referer": "https://zoommytrip.kr/"}, timeout=timeout)
+        resp = _net(url, lambda: ctx.request.get(url, headers={"Referer": "https://zoommytrip.kr/"}, timeout=timeout))
         raw = resp.text()
         s = raw.lstrip()
         if s[:1] in ("{", "["):
@@ -116,7 +129,7 @@ def _browser_get_json_once(url, timeout):
                 pass
         time.sleep(0.8)
     # 마지막 수단: 페이지로 직접 이동해 JS 챌린지를 통과한 뒤 본문을 파싱
-    nav = page.goto(url, wait_until="networkidle", timeout=timeout)
+    nav = _net(url, lambda: page.goto(url, wait_until="networkidle", timeout=timeout))
     el = page.query_selector("pre")
     txt = el.inner_text() if el else page.evaluate("document.body.innerText")
     try:
